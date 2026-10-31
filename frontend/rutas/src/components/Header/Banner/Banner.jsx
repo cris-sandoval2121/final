@@ -16,7 +16,7 @@ function Banner({ handlePopup, perfil, isProfileLoading }) {
         <>
           <img
             className="banner__imagen"
-            src={perfil?.banner || bannerDefault}
+            src={perfil[0]?.banner || bannerDefault}
             alt="banner"
           ></img>
 

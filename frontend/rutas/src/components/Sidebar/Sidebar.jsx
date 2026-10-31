@@ -1,6 +1,7 @@
 import AboutMe from "./AboutMe";
 import FeaturedPhotos from "./FeaturedPhotos";
 import Statistics from "./Statistics";
+import ProfileCard from "./ProfileCard";
 import "./Sidebar.css";
 
 function Sidebar({  publicacionesCuenta , perfil , handlePopup }, ) {
@@ -9,6 +10,7 @@ function Sidebar({  publicacionesCuenta , perfil , handlePopup }, ) {
       <AboutMe perfil={perfil} handlePopup={handlePopup} />
       <Statistics publicacionesCuenta={publicacionesCuenta} />
       <FeaturedPhotos />
+      <ProfileCard perfil={perfil}/>
     </aside>
   );
 }

@@ -1,5 +1,6 @@
 import Post from "../Post/Post";
 import Header from "../Header/Header";
+import Forma from '../Forma/Forma.jsx'
 import PopupForm from "../PopupForm/PopupForm";
 import CreatePost from "../CreatePost/CreatePost";
 import { useState, useEffect } from "react";
@@ -17,6 +18,8 @@ import {
   getPerfil,
   postPerfil,
   actualizarPerfil,
+  getGaleria,
+  postGaleria,
 } from "../../utils/Api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { TurtleIcon } from "lucide-react";
@@ -31,7 +34,7 @@ function Main() {
 
   const [posts, setPosts] = useState([]); //se crea la memoria  donde se guarda el array
   const [Guardado, setGuardados] = useState([]);
-  const [perfil, setPerfil] = useState(null);
+  const [perfil, setPerfil] = useState([]);
 
 
 
@@ -43,6 +46,7 @@ function Main() {
   const [isLoadingBorrando, setIsLoadingBorrando] = useState(null);
   const [isLoadingLike, setIsLoadingLike] = useState(null)
   const [error, setError] = useState("");
+
 
   useEffect(() => {
     if (!posts.length || !location.hash) return;
@@ -206,7 +210,7 @@ function Main() {
       try {
         const data = await getPerfil();
         if (!cancelled) {
-          setPerfil(data[0] ?? null);
+          setPerfil(data.perfiles);
           setIsProfileLoaded(true);
         }
       } catch (error) {
@@ -219,47 +223,51 @@ function Main() {
       }
     };
 
+
     cargarPerfil();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const subirPerfil = async (nombre, avatar, description, banner) => {
-    if (!isProfileLoaded) {
-      throw new Error(
-        profileLoadError || "Espera a que termine la carga del perfil.",
-      );
-    }
+  console.log(perfil)
 
-    const perfilDatos = {
-      nombre,
-      avatar: avatar,
-      description: description,
-      banner,
-    };
+ const subirPerfil = async (nombre, avatar, description, banner) => {
 
-    try {
-      let resultado;
-
-      if (perfil?.id) {
-        // Ya existe: editar el perfil
-        resultado = await actualizarPerfil(perfil.id, {
-          ...perfil,
-          ...perfilDatos,
-        });
-      } else {
-        // No existe: crear un perfil nuevo
-        resultado = await postPerfil(perfilDatos);
-      }
-
-      setPerfil(resultado);
-      return resultado;
-    } catch (error) {
-      console.error("Error al guardar el perfil:", error);
-      throw error;
-    }
+  const perfilDatos = {
+    nombre,
+    avatar,
+    description,
+    banner,
   };
+
+  try {
+
+    let respuesta;
+
+    if (perfil.length === 0) {
+     respuesta = await postPerfil(perfilDatos);
+    } else {
+     respuesta = await actualizarPerfil(perfil[0], perfilDatos);
+    }
+        const perfilGuardado =
+      respuesta.perfilActualizado ?? respuesta.datosRecibidos;
+
+    if (!perfilGuardado) {
+      throw new Error("El servidor no devolvió el perfil guardado.");
+    }
+
+    setPerfil([perfilGuardado]);
+
+  } catch (error) {
+    console.error(error);
+    throw error;
+  }
+};
+
+
+
+
 
   function handlePopupImagen(imagen, texto) {
     setActivePopupImagen({ imagen, texto });
@@ -282,22 +290,36 @@ function Main() {
   const isProfileLoading = !isProfileLoaded && !profileLoadError;
   const publicacionesCuenta = posts.length;
 
+  const [verForma,  setVerForma]= useState(null);
+
+  const closeForma = ()=>{
+    setVerForma(null);
+  }
+
   return (
     <>
       <Header
         handlePopup={handlePopup}
         perfil={perfil}
         isProfileLoading={isProfileLoading}
+        
       />
 
+      {/* <div className="mostrar__input" onClick={()=> setVerForma(!null)}>!</div>
+
+      {verForma && (<Forma closeForma={closeForma}/>)} */}
+
+
       <main className="main-layout">
+
+
         <div className="main-layout__feed">
           <CreatePost
             handlePopupCreatePost={handlePopupCreatePost}
-            perfil={perfil}
+            perfil={perfil[0]}
           />
           <Post
-            perfil={perfil}
+            perfil={perfil[0]}
             handlePopupImagen={handlePopupImagen}
             onDeletePost={deletePost}
             posts={posts}
@@ -312,13 +334,13 @@ function Main() {
   
           />
         </div>
+
         <Sidebar
+        
           publicacionesCuenta={publicacionesCuenta}
-          perfil={perfil}
+          perfil={perfil[0]}
           handlePopup={handlePopup}
         />
-        {/* <AnimeGallery /> */}
-        {/* <PopupImagen/> */}
       </main>
 
       {activePopup && (
@@ -326,7 +348,7 @@ function Main() {
           key={`${activePopup}-${isProfileLoaded}`}
           close={close}
           type={activePopup}
-          perfil={perfil}
+          perfil={perfil[0]}
           isProfileLoaded={isProfileLoaded}
           profileLoadError={profileLoadError}
           subirPerfil={subirPerfil}

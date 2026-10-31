@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { car } from "../../contexts/posts";
+import { getGaleria } from "../../utils/Api.js";
 
 // const featuredPhotos = [
 //   {
@@ -32,14 +32,22 @@ import { car } from "../../contexts/posts";
 function FeaturedPhotos() {
 
   const [galeriVerMas, setGaleryVerMas] = useState(false);
+  const [galeria, setGaleria] = useState([]);
 
+  useEffect(() => {
+    const cargarGaleria = async () => {
+      try {
+        const data = await getGaleria();
+        setGaleria(data.imagen);
+      } catch (error) {
+        console.error("No se pudo cargar la galería destacada.", error);
+      }
+    };
 
+    cargarGaleria();
+  }, []);
 
-const photos = JSON.parse(
-  localStorage.getItem("rutas-gallery-photos") || "[]"
-);
-
-   const fotosLimite = photos.slice(0, galeriVerMas? 20: 5 );
+  const fotosLimite = galeria.slice(0, galeriVerMas ? 9 : 5);
 
 
 
@@ -54,10 +62,17 @@ const photos = JSON.parse(
         </Link>
       </div>
       <div className="sidebar__photos">
-        {photos.length > 0 ? fotosLimite.map((foto) =>   (<img className="sidebar__gallery" key={foto} src={foto} alt="galeria imagenes " />  ) ) : <p className="sidebar__gallery-text">aun no hay imagenes</p>}
+        {galeria.length > 0 ? fotosLimite.map((foto) => (
+          <img
+            className="sidebar__gallery"
+            key={foto.id ?? foto.imagenGaleria}
+            src={foto.imagenGaleria}
+            alt="imagen de la galería"
+          />
+        )) : <p className="sidebar__gallery-text">aun no hay imagenes</p>}
 
 
-             {!galeriVerMas && photos.length > 5 && (
+             {!galeriVerMas && galeria.length > 5 && (
           <button
             className="sidebar__btn-ver-mas"
             type="button"

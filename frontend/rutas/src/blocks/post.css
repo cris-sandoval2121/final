@@ -50,6 +50,8 @@
     flex-direction: column;
     align-items: stretch;
     gap: 20px;
+    /* background-color: red; */
+  
 }
 
 /* USUARIO */
@@ -82,13 +84,19 @@
 /* IMAGEN */
 
 .post__imagen {
+    margin: 0 auto;
     border-radius: 30px;
     overflow: hidden;
     display: block;
-    width: 100%;
+    
+    width:80%;
+    /* width: 500px; */
     object-fit: cover;
-    max-height: 500px;
+    /* max-height:50%; */
+    max-height:550px;
 }
+
+
 
 .post__imagen-contenedor {
     padding: 0 40px;
@@ -232,6 +240,9 @@
         flex: 1 1 110px;
         padding: 10px 14px;
     }
+    .post__imagen{
+        width: 100%;
+    }
 }
 
 .post__btn-guardado {
@@ -242,51 +253,50 @@
 
 
 .post__read-more {
-  border: none;
-  background: none;
-  padding: 0;
-  margin-left: 4px;
+    border: none;
+    background: none;
+    padding: 0;
+    margin-left: 4px;
 
-  color: #eb21ca;
-  font-size: 14px;
-  font-weight: 600;
+    color: #eb21ca;
+    font-size: 14px;
+    font-weight: 600;
 
-  cursor: pointer;
+    cursor: pointer;
 }
 
 .post__read-more:hover {
-  color: #d63384;
-  text-decoration: underline;
+    color: #d63384;
+    text-decoration: underline;
 }
 
-.post__seguardo{
-     position: absolute;
+.post__seguardo {
+    position: absolute;
     top: 0px;
     right: 0;
     background-color: #ff0101;
     overflow: hidden;
     height: 200px;
-    
-    
-    
+
+
+
     color: white;
     border: none;
     transition: all 0.40s;
-    height:50px;
+    height: 50px;
 }
 
-.post__seguardo:hover{
+.post__seguardo:hover {
     height: 80px;
 }
 
-.post__boton-likeado{
-      border: none;
+.post__boton-likeado {
+    border: none;
     padding: 10px 20px;
     background-color: #fc0093;
     border-radius: 10px;
     box-shadow: 3px 4px 0 #000;
     cursor: pointer;
     transition: 0.15s ease;
-    
-}
 
+}

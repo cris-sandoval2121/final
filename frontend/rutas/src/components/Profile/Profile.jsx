@@ -8,9 +8,7 @@ import {
   FileText,
 } from "lucide-react";
 function Profile({ handlePopup, perfil }) {
-  const imagenPerfil =
-    perfil?.avatar ||
-    "https://i.pinimg.com/736x/37/a6/2f/37a62f1efd07210aee6cf44312f08a95.jpg";
+  const imagenPerfil = perfil[0]?.avatar;
   const sobreMideafault = "Me gusta tomar fotografias y viajar...";
   return (
     <>
@@ -24,9 +22,9 @@ function Profile({ handlePopup, perfil }) {
           ></img>
 
           <div className="perfil__card">
-            <h1 className="perfil__nombre">{perfil?.nombre || "Usuario"}</h1>
+            <h1 className="perfil__nombre">{perfil[0]?.nombre || 'usuario'}</h1>
             <p className="perfil__descrip">
-              {perfil?.description || sobreMideafault}
+              {perfil[0]?.description || sobreMideafault}
             </p>
           </div>
 

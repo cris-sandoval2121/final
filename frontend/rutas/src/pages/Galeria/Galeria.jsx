@@ -2,33 +2,69 @@ import { useEffect, useState } from "react";
 import { ImagePlus, Trash2, X } from "lucide-react";
 import Nav from "../../components/Header/Nav/Nav";
 import { isValidImageUrl } from "../../utils/imageUrlValidation.js";
-
-const GALLERY_STORAGE_KEY = "rutas-gallery-photos";
-
-function loadPhotos() {
-    try {
-        const savedPhotos = JSON.parse(
-            localStorage.getItem(GALLERY_STORAGE_KEY) || "[]",
-        );
-        return Array.isArray(savedPhotos)
-            ? savedPhotos.filter(
-                (photo) => typeof photo === "string" && isValidImageUrl(photo),
-            )
-            : [];
-    } catch {
-        return [];
-    }
-}
+import { getGaleria, postGaleria, deleteGaleria } from "../../utils/Api.js";
 
 function Galeria() {
-    const [photos, setPhotos] = useState(loadPhotos);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [imageUrl, setImageUrl] = useState("");
     const [validationError, setValidationError] = useState("");
+    const [imagenPopup, setImagenPopup] = useState(null);
+
+  const [galeria, setGaleria] = useState([]);
+  const [isLoadingGaleria, setIsLoadingGaleria] = useState(true);
 
     useEffect(() => {
-        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(photos));
-    }, [photos]);
+        const cargarGaleria = async () => {
+            setIsLoadingGaleria(true);
+
+            try {
+                const data = await getGaleria();
+                setGaleria([...data.imagen].reverse()); //datos significa que asi es como lo estoy guardando en el backend server linia 141
+            } catch (error) {
+                console.error(`algo salio mal en la galeria `, error);
+            } finally {
+                setIsLoadingGaleria(false);
+            }
+        }
+
+        cargarGaleria();
+    }, []);
+
+    const postGaleriaImagen = async (imagenGaleria) => {
+
+
+        const imagen = {
+            imagenGaleria: imagenGaleria,
+        }
+   setIsLoadingGaleria(true);
+        try {
+            const dataSubida = await postGaleria(imagen);
+            setGaleria((prevGaleria)=>[dataSubida.datos, ...prevGaleria]);
+     
+
+        } catch (error) {
+            console.error(error);
+        }finally{
+        setIsLoadingGaleria(false);
+
+        }
+    }
+
+    const borrarImagen = async(photo)=>{
+        try {
+            await deleteGaleria(photo);
+        
+            setGaleria((prevGaleria) => 
+            prevGaleria.filter((p)=> p.id !== photo));
+
+        } catch (error) {
+            console.log(error)
+        }
+
+    }
+
+
+
 
     useEffect(() => {
         if (!isFormOpen) return;
@@ -51,7 +87,7 @@ function Galeria() {
         setValidationError("");
     }
 
-    function handleSubmit(event) {
+   async function handleSubmit(event) {
         event.preventDefault();
         const trimmedUrl = imageUrl.trim();
 
@@ -62,20 +98,38 @@ function Galeria() {
             return;
         }
 
-        if (photos.includes(trimmedUrl)) {
+        if (galeria.some((photo) => photo.imagenGaleria === trimmedUrl)) {
             setValidationError("Esta imagen ya está en la galería.");
             return;
         }
 
-        setPhotos((previousPhotos) => [trimmedUrl, ...previousPhotos]);
+        try {
+             await postGaleriaImagen(trimmedUrl);  
+
+        } catch (error) {
+            console.error(error);
+            
+        }
+    
         closeForm();
     }
 
-    function removePhoto(urlToRemove) {
-        setPhotos((previousPhotos) =>
-            previousPhotos.filter((photoUrl) => photoUrl !== urlToRemove),
-        );
+    function handleImageClick(imageUrl) {
+        setImagenPopup(imageUrl);
+        console.log(imagenPopup);
     }
+
+   useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setImagenPopup(null)
+      };
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [imagenPopup]);
+
 
     return (
         <div className="page">
@@ -90,7 +144,7 @@ function Galeria() {
 
                     <div className="gallery__tools">
                         <p className="gallery__count" aria-live="polite">
-                            {photos.length} {photos.length === 1 ? "foto" : "fotos"}
+                            {galeria.length} {galeria.length === 1 ? "foto" : "fotos"}
                         </p>
                         <button
                             className="gallery__add-button"
@@ -103,7 +157,9 @@ function Galeria() {
                     </div>
                 </header>
 
-                {photos.length === 0 ? (
+                {isLoadingGaleria ? (
+                    <p className="popup__gallery-cargando">Cargando galería...</p>
+                ) : galeria.length === 0 ? (
                     <section className="gallery__empty">
                         <ImagePlus size={36} aria-hidden="true" />
                         <h2>La galería está vacía</h2>
@@ -117,20 +173,25 @@ function Galeria() {
                     </section>
                 ) : (
                     <div className="gallery__grid">
-                        {photos.map((url, index) => (
-                            <article className="gallery__item" key={url}>
+                        {galeria.map((photo) => (
+                            <article
+                                className="gallery__item"
+                                key={photo.imagenGaleria}
+                            >
                                 <img
                                     className="gallery__image"
-                                    src={url}
-                                    alt={`Foto ${index + 1} de la galería`}
+                                    src={photo.imagenGaleria}
+                                    alt={`Foto de la galería`}
                                     loading="lazy"
+                                    onClick={()=>handleImageClick(photo.imagenGaleria)}
                                 />
                                 <button
                                     className="gallery__remove-button"
                                     type="button"
-                                    aria-label={`Eliminar foto ${index + 1}`}
+                                    aria-label={`Eliminar foto `}
                                     title="Eliminar foto"
-                                    onClick={() => removePhoto(url)}
+                                    onClick={()=> borrarImagen(photo.id)}
+
                                 >
                                     <Trash2 size={17} aria-hidden="true" />
                                 </button>
@@ -184,7 +245,7 @@ function Galeria() {
                             {isValidImageUrl(imageUrl) && (
                                 <img
                                     className="gallery__preview"
-                                    src={imageUrl.trim()}
+                                    src={imageUrl.trim() }
                                     alt="Vista previa de la imagen"
                                 />
                             )}
@@ -195,16 +256,34 @@ function Galeria() {
                                 </p>
                             )}
 
-                            <div className="popup__bottom">
+                            {isLoadingGaleria? <p className="popup__gallery-cargando">cargando...</p> :  <div className="popup__bottom">
                                 <button className="popup__publish" type="submit">
                                     <ImagePlus size={18} aria-hidden="true" />
                                     Agregar a la galería
+                                
                                 </button>
-                            </div>
+                            </div>}
+
                         </form>
                     </section>
                 </div>
             )}
+
+
+            {imagenPopup && (
+                <div className="popup__imagen-over" onClick={()=>setImagenPopup(null)}>
+                    
+                       <div className="popup__imagen-container" onClick={(e)=>e.stopPropagation()}>
+
+                    <button className="popup__imagen-btn-close"onClick={()=> setImagenPopup(null)}>X</button>
+                    <div className="popup__card">
+                        <img className="popup__imagen" src={imagenPopup} alt="imagen"></img>
+                    </div>
+                </div>
+                </div>
+             
+            )}
+
         </div>
     );
 }
