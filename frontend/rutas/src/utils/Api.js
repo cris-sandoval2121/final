@@ -1,7 +1,25 @@
-const base_URL = "https://6a4edc6ae785c9ef536d2e5a.mockapi.io/pepito/api/v1";
+const apiBase = 'http://localhost:3110';
+
+export const loginUser = async ({ email, password }) => {
+  const response = await fetch(`${apiBase}/login`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || data.mensaje || "No se pudo iniciar sesión.");
+  }
+
+  return data;
+};
 
 export const getPublicaciones = async () => {
-  const response = await fetch(`${base_URL}/publicaciones`);
+  const response = await fetch(`${apiBase}/publicaciones`);
 
   if (!response.ok) {
     throw new Error(`Error: ${response.status}`);
@@ -11,7 +29,7 @@ export const getPublicaciones = async () => {
 };
 
 export const createPublicacion = async (nuevoPost) => {
-  const res = await fetch(`${base_URL}/publicaciones`, {
+  const res = await fetch(`${apiBase}/publicaciones`, {
     method: "POST",
     headers: {
       "content-Type": "application/json",
@@ -27,7 +45,7 @@ export const createPublicacion = async (nuevoPost) => {
 };
 
 export const delatePublicacion = async (id) => {
-  const res = await fetch(`${base_URL}/publicaciones/${id}`, {
+  const res = await fetch(`${apiBase}/publicaciones/${id}`, {
     method: "DELETE",
   });
 
@@ -39,7 +57,7 @@ export const delatePublicacion = async (id) => {
 };
 
 export const updatePost = async (post, datos) => {
-  const res = await fetch(`${base_URL}/publicaciones/${post}`, {
+  const res = await fetch(`${apiBase}/publicaciones/${post._id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -54,9 +72,24 @@ export const updatePost = async (post, datos) => {
   return res.json();
 };
 
-///////////////////////// comienzo de los metodos de guardado///////:3 T_T
+export const postGuardado = async (objeto) => {
+  const data = await fetch(`${apiBase}/guardados`,{
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(objeto),
+  })
+  if(!data.ok){
+    throw Error(`Error: ${data.status}`)
+  }
+
+  return data.json();
+}
+
 export const getGuardados = async () => {
-  const res = await fetch(`${base_URL}/guardados`);
+  const res = await fetch(`${apiBase}/guardados`);
 
   if (!res.ok) {
     throw new Error(`Error al obtener guardados: ${res.status}`);
@@ -65,37 +98,19 @@ export const getGuardados = async () => {
   return res.json();
 };
 
-export const posrGuardadosId = async (idPost) => {
-  const res = await fetch(`${base_URL}/guardados`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(idPost),
-  });
-
-  if (!res.ok) {
-    throw new Error(`Error: ${res.status}`);
-  }
-
-  return res.json();
-};
-
-export const deleteGuardado = async (id) => {
-  const res = await fetch(`${base_URL}/guardados/${id}`, {
+export const deleteGuardado = async (existeId) => {
+  const res = await fetch(`${apiBase}/guardados/${existeId}`, {
     method: "DELETE",
   });
 
   if (!res.ok) {
-    throw new Error(`Error: ${res.status}`);
+    throw new Error(`Error al eliminar guardado: ${res.status}`);
   }
 
   return res.json();
 };
 
-//////////////////////////
-// const BASE_URL_DOS = "https://6ac850c375a4ce3fe7228d3c.mockapi.io";
-const apiBase = 'http://localhost:3110';
+
 
 // GET: obtener los perfiles
 export const getPerfil = async () => {
@@ -148,40 +163,40 @@ export const actualizarPerfil = async (existente, perfilDatos) => {
 export const getGaleria = async () => {
   const response = await fetch(`${apiBase}/galeria`);
 
-  if(!response.ok){
+  if (!response.ok) {
     throw new Error(response.status);
   }
 
-  return  response.json();
+  return response.json();
 };
 
 
 // post
 export const postGaleria = async (imagen) => {
-  const response = await fetch(`${apiBase}/galeria`,{
+  const response = await fetch(`${apiBase}/galeria`, {
     method: "POST",
-    headers:{
-        "content-Type": "application/json",
-      }, 
-        body: JSON.stringify(imagen),
+    headers: {
+      "content-Type": "application/json",
+    },
+    body: JSON.stringify(imagen),
 
   });
 
-  if(!response.ok){
+  if (!response.ok) {
     throw new Error(response.status);
   }
 
-  return  response.json();
+  return response.json();
 };
 
 // delete
 
-export const deleteGaleria = async(photo)=>{
-  const response = await fetch(`${apiBase}/galeria/${photo}`,{
+export const deleteGaleria = async (photo) => {
+  const response = await fetch(`${apiBase}/galeria/${photo}`, {
     method: "DELETE",
   });
 
-  if(!response.ok){
+  if (!response.ok) {
     throw new Error(response.status);
   }
 

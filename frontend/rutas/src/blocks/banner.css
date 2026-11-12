@@ -16,6 +16,10 @@
     overflow: hidden;
 }
 
+.banner{
+    background-color: ;
+}
+
 .banner__loading {
     display: grid;
     min-height: clamp(320px, 36vw, 470px);

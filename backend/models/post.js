@@ -17,11 +17,3 @@ const postSchema = new mongoose.Schema({
 
 const Post = mongoose.model("Post", postSchema);
 export default Post;
-
-
-
-
-//    texto: texto,
-//       imagen: imagen,
-//       guardado: guardado,
-//       likes:false,

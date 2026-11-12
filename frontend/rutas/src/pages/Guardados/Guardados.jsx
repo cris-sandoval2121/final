@@ -5,17 +5,14 @@ import {
     getGuardados,
     deleteGuardado,
 } from "../../utils/Api";
-import { TableOfContents, Grid3x3, Bookmark , Trash} from "lucide-react";
+import { TableOfContents, Grid3x3, Bookmark, Trash } from "lucide-react";
 import Loader from "../../components/Loader/Loader";
 import { useNavigate } from "react-router-dom";
 
 function Guardados() {
     const [guardados, setGuardados] = useState([]);
-
     const [clickFlex, setClickFlex] = useState("grid");
-
     const [isLoading, setIsLoading] = useState(true);
-
     const navigate = useNavigate();
 
     const irAlPost = (postId) => {
@@ -26,20 +23,22 @@ function Guardados() {
         const cargarGuardados = async () => {
             setIsLoading(true);
             try {
-                const guardadosData = await getGuardados();
-                const publicacionesData = await getPublicaciones();
+                const apiGuardados = await getGuardados();
+                const apiPublicaciones = await getPublicaciones();
+                const cargarGuardados = apiGuardados.obtenerGuardado;
+                const cargarPosts = apiPublicaciones.datos;
 
-                const publicacionesGuardadas = guardadosData
-                    .map((guardado) => {
-                        const post = publicacionesData.find(
-                            (p) => String(p.id) === String(guardado.publicacionId),
-                        );
+                const cargarPosteos = cargarPosts.map((post) => {
+                    const guardadosEncontrados = cargarGuardados.find((guardados) =>
+                        guardados.publicacionId === post._id);
 
-                        return post ? { ...post, guardadoId: guardado.id } : null;
-                    })
-                    .filter(Boolean);
+                    // console.log(guardadosEncontrados);
 
-                setGuardados(publicacionesGuardadas);
+                    if (!guardadosEncontrados) return null;
+                    return { ...post, idConector: guardadosEncontrados._id };
+                }).filter(Boolean);
+                setGuardados(cargarPosteos);
+
             } catch (error) {
                 console.error(error);
             } finally {
@@ -47,32 +46,29 @@ function Guardados() {
             }
         };
 
+
         cargarGuardados();
     }, []);
+useEffect(() => {
+  if (isLoading || !window.location.hash) return;
 
-    useEffect(() => {
-        if (isLoading) return;
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  document.getElementById(id)?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+}, [guardados, isLoading]);
 
-        const guardadoId = decodeURIComponent(window.location.hash.slice(1));
-        if (!guardadoId) return;
+    const guardadosFilter = [...guardados].sort(
+        (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+    );
 
-        document.getElementById(guardadoId)?.scrollIntoView({
-            behavior: "smooth",
-            block: "center",
-        });
-    }, [guardados, isLoading]);
-
-    const guardadosFilter = guardados
-        .filter((post) => post.id)
-        .sort((a, b) => b.id - a.id);
-
-    const borrarGuardado = async (guardadoId) => {
+    const borrarGuardado = async (posteo) => {
         try {
-            await deleteGuardado(guardadoId);
-
+            const borrar = await deleteGuardado(posteo.idConector);
             setGuardados((prev) =>
-                prev.filter((post) => post.guardadoId !== guardadoId),
-            );
+                prev.filter((item) =>
+                    item.idConector !== borrar.objetoeliminar._id));
         } catch (error) {
             console.error(error);
         }
@@ -91,7 +87,7 @@ function Guardados() {
 
                     <div className="guardados__texto-box">
                         <p className="guardados__texto-box-dos">
-                            {guardadosFilter.length}{" "} {/* => agrega espacioo */}
+                            {guardadosFilter.length}{" "}
                             {guardadosFilter.length < 2
                                 ? "publicacion guardada"
                                 : "publicaciones guardadas"}
@@ -108,7 +104,6 @@ function Guardados() {
                                 className="guardados__btn-flex"
                                 onClick={() => setClickFlex("grid")}
                             >
-                                {" "}
                                 <TableOfContents size={20} />
                             </button>
                         </div>
@@ -119,22 +114,25 @@ function Guardados() {
                 >
                     {isLoading ? (
                         <Loader />
-                    ) : guardadosFilter.length === 0 ? (
+                    ) : guardados.length === 0 ? (
                         <p className="error">no se encontraron posts</p>
                     ) : (
-                        guardadosFilter.map((posteo) => {
+                        guardados.map((posteo) => {
                             const textoCorto =
-                                posteo.texto.length > 100
-                                    ? posteo.texto.slice(0, 190) + "..."
-                                    : posteo.texto;
+                                posteo.text.length > 100
+                                    ? posteo.text.slice(0, 190) + "..."
+                                    : posteo.text;
 
                             return (
                                 <article
                                     className="guardados__post"
-                                    id={`guardado-${posteo.id}`}
-                                    key={posteo.id}
+                                    id={`guardado-${posteo._id}`}
+                                    key={posteo._id}
                                 >
-                                    <button className="guardado__btn"    onClick={() => irAlPost(posteo.id)}>
+                                    <button
+                                        className="guardado__btn"
+                                        onClick={() => irAlPost(posteo._id)}
+                                    >
                                         <Bookmark />
                                     </button>
 
@@ -150,12 +148,17 @@ function Guardados() {
                                         <div className="guardados__btn-box">
                                             <button
                                                 className="guardado__btn-ver"
-                                                onClick={() => irAlPost(posteo.id)}>Ver post
+                                                onClick={() => irAlPost(posteo._id)}
+                                            >
+                                                Ver post
                                             </button>
 
                                             <button
-                                                className="guardado__btn-borrar" 
-                                                onClick={() => borrarGuardado(posteo.guardadoId)} > <Trash  size={21}/></button>
+                                                className="guardado__btn-borrar"
+                                                onClick={() => borrarGuardado(posteo)}
+                                            >
+                                                <Trash size={21} />
+                                            </button>
                                         </div>
                                     </div>
                                 </article>

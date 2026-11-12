@@ -1,6 +1,6 @@
 import Post from "../Post/Post";
 import Header from "../Header/Header";
-import Forma from '../Forma/Forma.jsx'
+import Forma from "../Forma/Forma.jsx";
 import PopupForm from "../PopupForm/PopupForm";
 import CreatePost from "../CreatePost/CreatePost";
 import { useState, useEffect } from "react";
@@ -11,76 +11,34 @@ import {
   getPublicaciones,
   createPublicacion,
   delatePublicacion,
-  updatePost,
-  getGuardados,
-  posrGuardadosId,
-  deleteGuardado,
+  // updatePost,
   getPerfil,
   postPerfil,
   actualizarPerfil,
-  getGaleria,
-  postGaleria,
+  postGuardado,
+  getGuardados,
+  deleteGuardado,
+  updatePost,
 } from "../../utils/Api";
-import { useLocation, useNavigate } from "react-router-dom";
-import { TurtleIcon } from "lucide-react";
+// import { set } from "mongoose";
+// import { set } from "mongoose";
 
 function Main() {
-  const location = useLocation();
-  const navigate = useNavigate();
   const [activePopup, setActivePopup] = useState(null);
 
   const [activee, setActive] = useState(null);
   const [activePopupImagen, setActivePopupImagen] = useState(null); //popup imagentexto
 
   const [posts, setPosts] = useState([]); //se crea la memoria  donde se guarda el array
-  const [Guardado, setGuardados] = useState([]);
   const [perfil, setPerfil] = useState([]);
-
-
-
+  const [guardados, setGuardados] = useState([]);
 
   const [isProfileLoaded, setIsProfileLoaded] = useState(false);
   const [profileLoadError, setProfileLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingGuardando, setIsLoadingGuardando] = useState(null);
   const [isLoadingBorrando, setIsLoadingBorrando] = useState(null);
-  const [isLoadingLike, setIsLoadingLike] = useState(null)
+  const [isLoadingLike, setIsLoadingLike] = useState(null);
   const [error, setError] = useState("");
-
-
-  useEffect(() => {
-    if (!posts.length || !location.hash) return;
-
-    const postId = decodeURIComponent(location.hash.slice(1));
-    const elemento = document.getElementById(postId);
-
-    if (!elemento) return;
-
-    elemento.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-
-    navigate(`${location.pathname}${location.search}`, { replace: true });
-  }, [posts, location.hash, location.pathname, location.search, navigate]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const cargarGuardadosBtn = async () => {
-      try {
-        const data = await getGuardados();
-        if (!cancelled) setGuardados(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    cargarGuardadosBtn();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,7 +49,7 @@ function Main() {
       try {
         const data = await getPublicaciones();
 
-        if (!cancelled) setPosts([...data].reverse());
+        if (!cancelled) setPosts([...data.datos].reverse());
       } catch (error) {
         console.error(error);
         if (!cancelled) setError("No se pudieron cargar las publicaciones.");
@@ -107,24 +65,31 @@ function Main() {
     };
   }, []);
 
-  const postTextConect = async (texto, imagen, guardado) => {
+  useEffect(() => {
+    const cargarBtnGuardados = async () => {
+      try {
+        const data = await getGuardados();
+        setGuardados(data.obtenerGuardado);
+      } catch (error) {
+        console.error("error al cargar los guardados");
+      }
+    };
+    cargarBtnGuardados();
+  }, []);
+
+  const postTextConect = async (text, imagen) => {
     //este es el POST
     //se crea la funsion donde se obtiene la info necesaria
     const nuevoPost = {
-      texto: texto,
+      text: text,
       imagen: imagen,
-      guardado: guardado,
-      likes:false,
+      likes: false,
+      // guardado: false
     };
 
     try {
       const postCreado = await createPublicacion(nuevoPost);
-      setPosts((prevPosts) => [
-        //se modifica la memoria con una copia mas lo nuevos datos
-        postCreado,
-        ...prevPosts,
-        /* en lugar de usar nuevoPost use postCreado porque postCreado ya tiene la info despues de [asar porla api] */
-      ]);
+      setPosts((prevPosts) => [postCreado.nuevoPost,...prevPosts,]);
     } catch (error) {
       console.error(error);
     }
@@ -135,7 +100,7 @@ function Main() {
     try {
       await delatePublicacion(id);
       setPosts((previousPosts) =>
-        previousPosts.filter((post) => post.id !== id),
+        previousPosts.filter((post) => post._id !== id),
       );
     } catch (error) {
       console.error(error);
@@ -144,64 +109,59 @@ function Main() {
     }
   };
 
-
-  // click boton => boton otienen id post => boton id cambia a true => put gurada cambio=> guada en memoria o deja igual
-
-  const onLike = async(post)=>{
-
-    const likeCambiado = !post.likes;
-   setIsLoadingLike(post.id);
-
-    try { 
-      const updateLike = await updatePost(post.id, { likes: likeCambiado,
-
-      });
-      setPosts((prevPosts) => prevPosts.map((posteos)=> posteos.id === post.id? updateLike: posteos))
-      
-    } catch (error) {
-      console.error(error)
-      
-    }finally{
-      setIsLoadingLike(null)
-    }
-
-  }
-
-  ///////////////////////////////
-  // guardados
-
-  const postGuardados = async (publicacionId) => {
-    const guardadoExistente = Guardado.find(
-      (guardado) => guardado.publicacionId === publicacionId,
-    ); //compara entre el mismo si, y guarda
-    setIsLoadingGuardando(publicacionId);
+  const onLike = async (post) => {
+    const cambio = !post.likes;
 
     try {
-      // Si ya esta guardado → eliminarlo
-      if (guardadoExistente) {
-        await deleteGuardado(guardadoExistente.id); // "ojo" id de guuardado no de la publicacion
+    setIsLoadingLike(post._id);
 
-        setGuardados((prevGuardados) =>
-          prevGuardados.filter(
-            (guardado) => guardado.id !== guardadoExistente.id, // todos los guardados ecepto el eliminado
-          ),
-        );
-      } else {
-        // Si no está guardado → guardarlo
-        const idPost = {
-          publicacionId: publicacionId,
-        };
-
-        const idGuardado = await posrGuardadosId(idPost); //se envia al post guadados
-
-        setGuardados((prevGuardados) => [...prevGuardados, idGuardado]);
-      }
+      const updateLike = await updatePost(post, { likes: cambio });
+      setPosts((prev) =>
+        prev.map((prev) =>
+          prev._id === updateLike.publicacionlikeada._id
+            ? updateLike.publicacionlikeada
+            : prev,
+        ),
+      );
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsLoadingGuardando(null);
+    }finally{
+    setIsLoadingLike(false);
+
     }
   };
+
+  // const resultado = guardados.find((guardado)=> guardado.publicacionId === guardado.publicacionId);
+
+  // console.log(resultado)
+
+  // console.log(guardados.publicacionId);
+  const onGuardado = async (post) => {
+    // verificar si existe en el estado del get
+    // const existeId = guardados.find((guardado)=> guardado.publicacionId === post._id);
+
+    const existeId = guardados.find(
+      (guardado) => guardado.publicacionId === post._id,
+    );
+    // console.log(existeId);
+
+    try {
+      if (existeId) {
+        const borrar = await deleteGuardado(existeId._id) //se borra el guardado id o el id del post
+        setGuardados((prev)=> prev.filter((item)=> item.publicacionId !== borrar.objetoeliminar.publicacionId))
+      } else {
+        const subir = {
+          publicacionId: post._id,
+        };
+        const guardar = await postGuardado(subir);
+        setGuardados((prev) => [ guardar.guardadodata, ...prev]);
+      }
+
+    } catch (error) {
+      console.error("error al subir o elimianr");
+    }
+  };
+  /////////////////////////////////////
 
   useEffect(() => {
     let cancelled = false;
@@ -223,51 +183,42 @@ function Main() {
       }
     };
 
-
     cargarPerfil();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  console.log(perfil)
+  const subirPerfil = async (nombre, avatar, description, banner) => {
+    const perfilDatos = {
+      //este es el objeto que se envia al backend
+      nombre,
+      avatar,
+      description,
+      banner,
+    };
 
- const subirPerfil = async (nombre, avatar, description, banner) => {
+    try {
+      let respuesta;
 
-  const perfilDatos = {
-    nombre,
-    avatar,
-    description,
-    banner,
+      if (perfil.length === 0) {
+        respuesta = await postPerfil(perfilDatos);
+      } else {
+        respuesta = await actualizarPerfil(perfil[0], perfilDatos);
+      }
+
+      const resultado = respuesta.perfilActualizado ?? respuesta.nuevoPerfil;
+
+      if (!resultado) {
+        throw new Error("error al subir o actualizar perfil");
+      }
+
+      setPerfil([resultado]);
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
   };
-
-  try {
-
-    let respuesta;
-
-    if (perfil.length === 0) {
-     respuesta = await postPerfil(perfilDatos);
-    } else {
-     respuesta = await actualizarPerfil(perfil[0], perfilDatos);
-    }
-        const perfilGuardado =
-      respuesta.perfilActualizado ?? respuesta.datosRecibidos;
-
-    if (!perfilGuardado) {
-      throw new Error("El servidor no devolvió el perfil guardado.");
-    }
-
-    setPerfil([perfilGuardado]);
-
-  } catch (error) {
-    console.error(error);
-    throw error;
-  }
-};
-
-
-
-
 
   function handlePopupImagen(imagen, texto) {
     setActivePopupImagen({ imagen, texto });
@@ -290,11 +241,11 @@ function Main() {
   const isProfileLoading = !isProfileLoaded && !profileLoadError;
   const publicacionesCuenta = posts.length;
 
-  const [verForma,  setVerForma]= useState(null);
+  const [verForma, setVerForma] = useState(null);
 
-  const closeForma = ()=>{
+  const closeForma = () => {
     setVerForma(null);
-  }
+  };
 
   return (
     <>
@@ -302,17 +253,13 @@ function Main() {
         handlePopup={handlePopup}
         perfil={perfil}
         isProfileLoading={isProfileLoading}
-        
       />
 
       {/* <div className="mostrar__input" onClick={()=> setVerForma(!null)}>!</div>
 
       {verForma && (<Forma closeForma={closeForma}/>)} */}
 
-
       <main className="main-layout">
-
-
         <div className="main-layout__feed">
           <CreatePost
             handlePopupCreatePost={handlePopupCreatePost}
@@ -323,20 +270,17 @@ function Main() {
             handlePopupImagen={handlePopupImagen}
             onDeletePost={deletePost}
             posts={posts}
-            postGuardados={postGuardados}
-            Guardado={Guardado}
+            guardados={guardados}
+            onGuardado={onGuardado}
             isLoading={isLoading}
             error={error}
-            isLoadingGuardando={isLoadingGuardando}
             isLoadingBorrando={isLoadingBorrando}
             onLike={onLike}
             isLoadingLike={isLoadingLike}
-  
           />
         </div>
 
         <Sidebar
-        
           publicacionesCuenta={publicacionesCuenta}
           perfil={perfil[0]}
           handlePopup={handlePopup}

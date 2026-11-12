@@ -30,7 +30,7 @@ function ProfileCard({
         />
 
         <div className="profile-card__info">
-          <h2 className="profile-card__name">{name}</h2>
+          <h2 className="profile-card__name">{perfil?.nombre}</h2>
 
           <p className="profile-card__description">
             {perfil?.description}

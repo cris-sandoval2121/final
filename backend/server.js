@@ -1,155 +1,210 @@
 import express from "express";
 // import mongoose from "mongoose";
 import Post from "../backend/models/post.js";
-import perfil from '../backend/models/perfil.js';
-import galeria from '../backend/models/galeria.js';
+import perfil from "../backend/models/perfil.js";
+import galeria from "../backend/models/galeria.js";
+import guardados from "../backend/models/guardados.js";
 import connectDB from "./db.js";
-// import perfil from "../backend/models/perfil.js";
-
 import cors from "cors";
+import usuario from "./models/Usuario.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
 
-
-
-
-const app = express()
+const Router = express.Router();
+const app = express();
 const PORT = 3110;
-
-
-// Después de crear app y antes de las rutas:
 app.use(cors());
-
+dotenv.config();
 connectDB();
 app.use(express.json());
 
-//crear perfil
-app.post("/perfil", async (req, res) => {
+Router.post("/register", async (req, res) => {
     try {
-        const datos = req.body;
-        const nuevoPerfil = await perfil.create(datos);
+        const { email, password, passwordrepeat } = req.body;
 
-        res.status(201).json({
-            mensaje: "recibi los datos correctamente Perfil",
-            datosRecibidos: nuevoPerfil,
-        })
-    } catch (error) {
-        console.error(error, 'no se conecvtottt perfil')
-        res.status(400).json({
-            mensaje: 'hay un error con post perfil',
-            error: error,
-        })
-    }
-});
-
-app.put("/perfil/:id", async (req, res) => {
-    try {
-        const { id } = req.params;
-        const datosActualizados = req.body;
-
-        const perfilActualizado = await perfil.findByIdAndUpdate(id, datosActualizados, { new: true });
-
-        if (!perfilActualizado) {
-            return res.status(404).json({ mensaje: "Perfil no encontrado" });
+        if (password != passwordrepeat) {
+            return res.status(400).json({
+                message: "contrasena no coincide",
+            });
         }
 
-        res.status(200).json({
-            mensaje: "Perfil actualizado correctamente",
-            perfilActualizado,
+        const duplicateUser = await usuario.findOne({ email });
+
+        if (duplicateUser) {
+            return res.status(400).json({
+                message: "usuario o password invalidos",
+            });
+        }
+
+        const encripterPassword = await bcrypt.hash(password, 10);
+
+        const user = await usuario.create({
+            email,
+            password: encripterPassword,
         });
-    } catch (error) {
-        console.error(error, 'Error al actualizar el perfil');
-        res.status(400).json({
-            mensaje: 'Hay un error con put perfil',
-            error: error,
-        });
-    }
-});
 
-
-app.get('/perfil', async(req, res)=>{
-    try {
-        // const data = req.body;
-        const perfiles = await perfil.find();
-        res.status(200).json({
-            perfiles,
-        })
-    } catch (error) {
-        console.error(error);
-        
-    }
-})
-
-//seccion crear post
-app.post("/post", async (req, res) => {
-    try {
-        const datos = req.body;
-        const nuevoPost = await Post.create(datos);
+        if (!user) {
+            return res.status(500).json({
+                message: "error al crear",
+            });
+        }
 
         res.status(201).json({
-            mensaje: "recibi los datos correctamente",
-            datosRecibidos: nuevoPost,
-        })
+            message: "usuariuo creado",
+            user,
+        });
     } catch (error) {
-        console.error(error, 'no se conecvtottt')
         res.status(400).json({
-            mensaje: 'hay un error',
-            error: error,
-        })
+            message: " errro al enviar",
+        });
     }
 });
-//obtener posts
-app.get("/post", async (req, res) => {
-    try {
-        const info = req.body;
-        const datos = await Post.find(info);
 
-        res.json({
-            nombre: datos,
+Router.post("/login", async (req, res) => {
+
+    try {
+        const { email, password } = req.body;
+
+        const usuarioEncontrado = await usuario.findOne({ email });
+        if (!usuarioEncontrado) {
+            return res.status(404).json({
+                message: 'usuario no encontrado',
+            });
+        }
+
+        const passwordCompare = await  bcrypt.compare(password, usuarioEncontrado.password);
+        if (!passwordCompare) {
+            return res.status(404).json({
+                message: "usuario no encontrado",
+            });
+        }
+
+      
+
+
+        const token = jwt.sign({
+            id: usuarioEncontrado._id,
+            email: usuarioEncontrado.email,
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "1h",
+        },
+    )
+
+    
+        res.status(200).json({
+            message: "usuario logeado",
+            token,
+            user: {
+                 usuario: usuarioEncontrado._id, // esto no se haceeeeeeee
+            email: usuarioEncontrado.email,
+            }
         })
     } catch (error) {
-        console.error(error, 'no se trajo nmada de mongo');
-        res.status(400).json({
-            mensaje: "error al hacer la petision",
-            error: error,
-
+        res.status(500).json({
+            message: "error al login",
         })
 
     }
 
 })
 
+// Router.post("/register", async (req, res) => {
+//     try {
+//         const { email, password, passwordrepeat } = req.body;
 
-app.post("/galeria", async (req, res)=>{
+//         const emailDuplicated = await usuario.findOne({ email });
+//           if (emailDuplicated) {
+//             return res.status(500).json({
+//                 mensaje: 'campos invalidos',
+//             })
+//         }
 
-    try {
-    const data = req.body;
-    const nuevaGaleria = await galeria.create(data);
+//         if (!crearUsuario) {
+//             res.status(500).json({
+//                 message: 'usuario no creado en mongoose',
+//             });
+//         }
 
-    res.status(200).json({
-        mensaje: 'la imagen se subio correctamente',
-        datos: nuevaGaleria,            //el post contienen esato datos es el post en si 
-    })
-    } catch (error) {
-        console.error(error, 'error al subir galeria')
-    }
-})
+//          if (password != passwordrepeat) {
+//             return res.status(500).json({
+//                 message: "el password no coincide",
+//             })
+//         }
 
-app.get("/galeria", async(req, res)=>{
-    try {
-        const getGaleria = await galeria.find();
+//         const encryptedPassword = await bcrypt.hash(password, 10);
 
-        res.json({
-            imagen: getGaleria,   //aqui es donde obtiene la galeria imagenes
-        })
-    } catch (error) {
-        console.error(error, 'get galeria correcto')
-        
-    }
-})
+//         const crearUsuario = await usuario.create({
+//             email,
+//             password: encryptedPassword,
+//         });
+
+//         res.status(201).json({
+//             message: 'Usuario creado en mongoose',
+//             crearUsuario
+//         });
+//     } catch (error) {
+//         res.status(500).json({
+//             message: "Error al reguistrar el usuario" + error.message(),
+//         })
+//     }
+// })
+
+// Router.post("/login", async (req, res) => {
+//     try {
+//         const { email, password } = req.body;
+
+//         const buscarEmail = await usuario.findOne({ email });
+//         if (!buscarEmail) {
+//             return res.status(400).json({
+//             message: 'usuario o password no encontrado', })
+//         }
+
+//         const isPasswordValid = await bcrypt.compare(password, buscarEmail.password);
+
+//         if (!isPasswordValid) {
+//             return res.status(500).json({
+//                 message: 'usuario o password no encontrado',
+//             })
+//         }
+
+//         const token = jwt.sign(
+//             {
+//             id: buscarEmail._id,
+//             email: buscarEmail.email,
+//         },
+
+//         process.env.JWT_secret,
+//         {
+//             expiresIn: "1h"
+//         },
+//         );
+
+//         res.status(200).json({
+//             message: 'login encontrado',
+//             token,
+//             user:{
+//                 email: buscarEmail.email,
+//                 id: buscarEmail._id,
+//             }
+//         })
+
+//     } catch (error) {
+//         res.status(500).json({
+//             message: 'error al login',
+//         })
+
+//     }
+// })
+
+app.use("/", Router);
+
+
+
 
 
 app.listen(PORT, () => {
     console.log(`escuchando desde el puerto http://localhost:${PORT}`);
 });
-
-
-

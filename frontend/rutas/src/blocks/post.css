@@ -1,5 +1,5 @@
 .post {
-    /* width: 70%; */
+    position: relative;
     width: 900px;
     max-width: 100%;
     background-color: #fef0f0;
@@ -245,13 +245,6 @@
     }
 }
 
-.post__btn-guardado {
-    background-color: red;
-    color: white;
-}
-
-
-
 .post__read-more {
     border: none;
     background: none;
@@ -299,4 +292,23 @@
     cursor: pointer;
     transition: 0.15s ease;
 
+}
+
+.post__boton-guardado{
+     border: none;
+    padding: 10px 20px;
+    background-color: #fc0093;
+    border-radius: 10px;
+    box-shadow: 3px 4px 0 #000;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+
+.post__guardado-bookmark{
+background-color: red;
+border: none;
+position: absolute;
+right: 0;
+height: 50px;
 }

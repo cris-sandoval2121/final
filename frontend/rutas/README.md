@@ -4,7 +4,7 @@
 
 ## Descripción
 
-El proyecto está desarrollado con React y Vite. Actualmente utiliza MockAPI como API REST para gestionar publicaciones, elementos guardados y datos del perfil. También integra AniList para buscar animes y mostrar contenido relacionado.
+El proyecto está desarrollado con React y Vite. Actualmente utiliza una API REST para gestionar publicaciones y datos del perfil. También integra AniList para buscar animes y mostrar contenido relacionado.
 
 La aplicación incorpora funcionalidades de interacción con publicaciones, navegación entre secciones y personalización del perfil. Algunas características, como la galería personal, todavía utilizan almacenamiento local en el navegador.
 
@@ -30,21 +30,9 @@ La gestión del perfil ya no depende de `useContext` para compartir el nombre y 
 - Expandir textos largos.
 - Eliminar publicaciones.
 - Dar y quitar likes mediante solicitudes `PUT` que actualizan los datos de la publicación.
-- Guardar y quitar publicaciones de la sección de guardados.
-- Actualizar el estado de las publicaciones guardadas y reflejar los cambios en la interfaz.
+- Consultar y quitar publicaciones guardadas desde la sección Guardados.
 
 Las URLs de imagen admiten las extensiones `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`, `.bmp` y `.svg`. Se permiten parámetros en la URL después de la extensión.
-
-### 🔖 Publicaciones guardadas
-
-- Consultar las publicaciones guardadas desde la sección correspondiente.
-- Guardar publicaciones y quitarlas de la lista.
-- Actualizar los datos mediante los endpoints de la API.
-- Mostrar un pequeño indicador rojo en la esquina superior derecha de una publicación cuando está guardada.
-- Acceder directamente a la publicación guardada al hacer clic en el indicador.
-- Sincronizar la acción de guardar o quitar de guardados entre las distintas secciones de la aplicación.
-
-La sección de guardados está disponible en la ruta `/guardados`.
 
 ### 🔎 Búsqueda de animes
 
@@ -69,7 +57,6 @@ La aplicación utiliza actualmente MockAPI para las operaciones de datos que ya 
 | Recurso | Operaciones | Datos |
 |---|---|---|
 | `/publicaciones` | GET, POST, PUT y DELETE por ID | Texto, imagen y datos de interacción de las publicaciones |
-| `/guardados` | GET, POST y DELETE por ID | Identificadores de las publicaciones guardadas |
 | Endpoints del perfil | Consultas y actualizaciones según la implementación | Nombre, descripción, imagen de perfil y banner |
 | `localStorage` | Lectura y escritura local | Datos de la galería personal |
 | AniList GraphQL | Consultas de búsqueda | Información y resultados de animes |
@@ -78,7 +65,7 @@ Los métodos y las rutas concretas de los endpoints del perfil dependen de la co
 
 ### Almacenamiento y persistencia
 
-- **MockAPI:** almacena los datos de las publicaciones, los elementos guardados y el perfil mediante los endpoints configurados.
+- **API REST:** almacena los datos de las publicaciones y el perfil mediante los endpoints configurados.
 - **localStorage:** conserva la información de la galería en el navegador.
 - **AniList:** proporciona los resultados de búsqueda de animes mediante una API externa.
 
@@ -117,7 +104,7 @@ npm run build
 - Incorporar el registro de usuarios y el inicio de sesión.
 - Crear perfiles individuales asociados a cada usuario.
 - Implementar autenticación y autorización.
-- Gestionar las publicaciones y los elementos guardados de acuerdo con el usuario autenticado.
+- Gestionar las publicaciones de acuerdo con el usuario autenticado.
 - Evaluar la migración de la galería a un almacenamiento persistente en el servidor.
 
 ### Backend y arquitectura
@@ -131,7 +118,7 @@ npm run build
 
 ## Estado del proyecto
 
-Rutas se encuentra en desarrollo. Ya cuenta con funcionalidades de perfil persistente mediante endpoints, creación y gestión de publicaciones, likes, elementos guardados, búsqueda de animes y una galería local.
+Rutas se encuentra en desarrollo. Ya cuenta con funcionalidades de perfil persistente mediante endpoints, creación y gestión de publicaciones, likes, búsqueda de animes y una galería local.
 
 El siguiente paso es completar las interacciones sociales y desarrollar un backend propio que permita gestionar usuarios, autenticación y datos de manera centralizada.
 

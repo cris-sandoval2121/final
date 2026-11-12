@@ -7,25 +7,32 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Guardados from "../pages/Guardados/Guardados.jsx";
 import Buscar from "../pages/Buscar/Buscar.jsx";
 import Galeria from "../pages/Galeria/Galeria.jsx";
+import Registrarte from "../pages/Registrarte/Registrarte.jsx"
+import Protegido from "../pages/Protegido/Protegido.jsx"
+import Login from "../pages/Login/Login.jsx";
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route
-                    path="/"
-                    element={
-                        <div className="page">
-                            <Main />
-                        </div>
-                    }
-                />
+
+                <Route path="/" element={<div className="page">
+                    <Protegido>
+                        <Main />
+                    </Protegido>
+                </div>}/>
 
                 <Route path="/guardados" element={<Guardados />} />
 
                 <Route path="/buscar" element={<Buscar />} />
 
                 <Route path="/galeria" element={<Galeria />} />
+
+                <Route path="/Protegido" element={<Protegido />} />
+
+                <Route path="/login" element={<Login />} />
+
+                <Route path="/Registrarte" element={<Registrarte />} />
             </Routes>
         </BrowserRouter>
     );

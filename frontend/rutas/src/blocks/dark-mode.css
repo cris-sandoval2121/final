@@ -175,3 +175,10 @@ html[data-theme="dark"] .popup__remove-image,
 html[data-theme="dark"] .gallery__remove-button {
     color: #211d27;
 }
+
+
+html[data-theme="dark"].login-page,        
+html[data-theme="dark"].login-page__content{
+    color: #7b23ffb7;
+    background-color: red;
+}
