@@ -1,0 +1,66 @@
+import guardados from "../models/guardados.js";
+
+export const postGuardado = async (req, res) => {
+    try {
+        const data = req.body;
+        const guardadodata = await guardados.create(data);
+
+        if (!guardadodata) {
+            return res.status(404).json({ mensaje: "guardado no excitoso" });
+        }
+
+        res.status(200).json({
+            mensaje: "se guardo correctamente",
+            guardadodata,
+        });
+    } catch (error) {
+        console.error(error, "error servidor guardados");
+        res.status(500).json({
+            mensaje: "Error al guardar",
+            error: error.message,
+        });
+    }
+};
+
+export const getGuardados = async (req, res) => {
+    try {
+        const obtenerGuardado = await guardados.find();
+
+        if(!obtenerGuardado){
+            return res.status(400).json({
+                mensaje: 'guardados no encontrados',
+            })
+        }
+
+        res.status(200).json({
+            obtenerGuardado,
+        });
+    } catch (error) {
+        console.error("Error al obtener guardados:", error);
+        res.status(500).json({
+            mensaje: "Error al obtener los guardados",
+            error: error.message,
+        });
+    }
+};
+
+export const deleteGuardado = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const objetoeliminar = await guardados.findByIdAndDelete(id);
+
+        if (!objetoeliminar) {
+            return res.status(404).json({ mensaje: "documento no encontrado" });
+        }
+
+        res.status(200).json({
+            mensaje: "Documento eliminado correctamente",
+            objetoeliminar,
+        });
+    } catch (error) {
+        res.status(500).json({
+            mensaje: "Error al eliminar el documento",
+            error: error.message,
+        });
+    }
+};
