@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { useEffect } from "react";
 
 function PopupImagen({ close, activePopupImagen, perfil }) {
+
+  const [verComent, setVercoment] = useState(null)
   const nombre = perfil[0]?.nombre || "Usuario";
   const imagenPerfil =
     perfil[0]?.avatar ||
@@ -14,6 +17,10 @@ function PopupImagen({ close, activePopupImagen, perfil }) {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [close]);
+
+  // const handleComent=()=>{
+  //   setVercoment(true);
+  // }
 
   return (
     <div className="popup-overlay" onClick={close}>
@@ -40,14 +47,24 @@ function PopupImagen({ close, activePopupImagen, perfil }) {
           ></img>
           <p className="popup__usuario-perfil-nombre">{nombre}</p>
         </div>
-        <img
-          src={activePopupImagen.imagen}
-          alt="imagen"
-          className="popup__imagen"
-        ></img>
 
-        <p className="popup__descrip">{activePopupImagen.texto}</p>
+        <div className="contenedor__box">
+                 {verComent? <button className="popup__btn-ocultar" onClick={()=>setVercoment(null)}>ocultar</button>: ''}
+ 
+          <img
+            src={activePopupImagen.imagen}
+            alt="imagen"
+            className="popup__imagen"
+          ></img>
+
+     
+   {verComent? <p className="popup__descrip">{activePopupImagen.texto}</p> :<button className="popup__btn-ver" onClick={()=>setVercoment(true)}>ver comentario</button>
+      }
+
+         
+        </div>
       </div>
+
     </div>
   );
 }

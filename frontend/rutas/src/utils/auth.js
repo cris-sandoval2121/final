@@ -1,12 +1,12 @@
 const baseUrl = 'http://localhost:3110';
 
-export const register = async ({email, password, passwordrepeat}) => {
+export const register = async (valores) => {
     const response = await fetch(`${baseUrl}/register`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
         },
-        body: JSON.stringify({email, password, passwordrepeat}),
+        body: JSON.stringify(valores),
     });
 
     if(!response.ok){

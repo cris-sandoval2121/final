@@ -1,25 +1,18 @@
-const apiBase = 'http://localhost:3110';
-
-export const loginUser = async ({ email, password }) => {
-  const response = await fetch(`${apiBase}/login`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password }),
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(data.message || data.mensaje || "No se pudo iniciar sesión.");
-  }
-
-  return data;
+const obtenerToken = () => {
+    return localStorage.getItem("dommy");
 };
 
+const apiBase = 'http://localhost:3110';
+
 export const getPublicaciones = async () => {
-  const response = await fetch(`${apiBase}/publicaciones`);
+
+     const token = obtenerToken();
+
+  const response = await fetch(`${apiBase}/publicaciones`,{
+      headers: {
+            Authorization: `Bearer ${token}`,
+        },
+  });
 
   if (!response.ok) {
     throw new Error(`Error: ${response.status}`);
@@ -29,10 +22,13 @@ export const getPublicaciones = async () => {
 };
 
 export const createPublicacion = async (nuevoPost) => {
+     const token = obtenerToken();
+
   const res = await fetch(`${apiBase}/publicaciones`, {
     method: "POST",
     headers: {
       "content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(nuevoPost),
   });
@@ -45,8 +41,13 @@ export const createPublicacion = async (nuevoPost) => {
 };
 
 export const delatePublicacion = async (id) => {
+     const token = obtenerToken();
+
   const res = await fetch(`${apiBase}/publicaciones/${id}`, {
     method: "DELETE",
+     headers: {
+      Authorization: `bearer ${token}`,
+    },
   });
 
   if (!res.ok) {
@@ -57,10 +58,13 @@ export const delatePublicacion = async (id) => {
 };
 
 export const updatePost = async (post, datos) => {
+     const token = obtenerToken();
+
   const res = await fetch(`${apiBase}/publicaciones/${post._id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `bearer ${token}`
     },
     body: JSON.stringify(datos),
   });
@@ -73,11 +77,15 @@ export const updatePost = async (post, datos) => {
 };
 
 export const postGuardado = async (objeto) => {
+     const token = obtenerToken();
+
   const data = await fetch(`${apiBase}/guardados`,{
     method: "POST",
 
     headers: {
       "Content-Type": "application/json",
+        Authorization: `bearer ${token}`,
+
     },
     body: JSON.stringify(objeto),
   })
@@ -89,7 +97,13 @@ export const postGuardado = async (objeto) => {
 }
 
 export const getGuardados = async () => {
-  const res = await fetch(`${apiBase}/guardados`);
+     const token = obtenerToken();
+
+  const res = await fetch(`${apiBase}/guardados`,{
+    headers: {
+      Authorization: `bearer ${token}`,
+    }
+  });
 
   if (!res.ok) {
     throw new Error(`Error al obtener guardados: ${res.status}`);
@@ -99,8 +113,13 @@ export const getGuardados = async () => {
 };
 
 export const deleteGuardado = async (existeId) => {
+     const token = obtenerToken();
+
   const res = await fetch(`${apiBase}/guardados/${existeId}`, {
     method: "DELETE",
+      headers: {
+            Authorization: `Bearer ${token}`,
+        },
   });
 
   if (!res.ok) {
@@ -114,7 +133,14 @@ export const deleteGuardado = async (existeId) => {
 
 // GET: obtener los perfiles
 export const getPerfil = async () => {
-  const response = await fetch(`${apiBase}/perfil`);
+     const token = obtenerToken();
+
+  const response = await fetch(`${apiBase}/perfil`, {
+      headers: {
+            Authorization: `Bearer ${token}`,
+        },
+  });
+  
 
   if (!response.ok) {
     throw new Error(`Error al obtener perfiles: ${response.status}`);
@@ -125,10 +151,13 @@ export const getPerfil = async () => {
 
 // POST: crear un perfil nuevo
 export const postPerfil = async (datosPerfil) => {
+     const token = obtenerToken();
+
   const response = await fetch(`${apiBase}/perfil`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(datosPerfil),
   });
@@ -142,10 +171,13 @@ export const postPerfil = async (datosPerfil) => {
 
 // PUT: actualizar un perfil existente por su ID
 export const actualizarPerfil = async (existente, perfilDatos) => {
+     const token = obtenerToken();
+
   const response = await fetch(`${apiBase}/perfil/${existente._id}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
+       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(perfilDatos),
   });
@@ -161,7 +193,13 @@ export const actualizarPerfil = async (existente, perfilDatos) => {
 
 // get?
 export const getGaleria = async () => {
-  const response = await fetch(`${apiBase}/galeria`);
+     const token = obtenerToken();
+
+  const response = await fetch(`${apiBase}/galeria`,{
+    headers: {
+       Authorization: `Bearer ${token}`,
+    }
+  });
 
   if (!response.ok) {
     throw new Error(response.status);
@@ -173,10 +211,13 @@ export const getGaleria = async () => {
 
 // post
 export const postGaleria = async (imagen) => {
+     const token = obtenerToken();
+
   const response = await fetch(`${apiBase}/galeria`, {
     method: "POST",
     headers: {
       "content-Type": "application/json",
+       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(imagen),
 
@@ -192,8 +233,13 @@ export const postGaleria = async (imagen) => {
 // delete
 
 export const deleteGaleria = async (photo) => {
+     const token = obtenerToken();
+
   const response = await fetch(`${apiBase}/galeria/${photo}`, {
     method: "DELETE",
+    headers:{
+       Authorization: `Bearer ${token}`,
+    }
   });
 
   if (!response.ok) {

@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-import { User, Search, Bookmark, Images, Moon, Sun ,LogIn } from "lucide-react";
+import { User, Search, Bookmark, Images, Moon, Sun, LogIn, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
 
 const THEME_STORAGE_KEY = "rutas-theme";
-
-const navigate = useNavigate();
 
 function Nav() {
   const [isDarkMode, setIsDarkMode] = useState(
@@ -20,9 +17,10 @@ function Nav() {
 
   const handleSalir=()=>{
     localStorage.removeItem('dommy');
-
-    navigate("/login");
+    window.location.replace("/login");
   }
+
+  const token = localStorage.getItem("dommy");
 
   return (
     <nav className="nav">
@@ -71,13 +69,21 @@ function Nav() {
         </li>
 
           <li className="nav__links">
-            <Link to="/login">
-            <LogIn  size={16} className="nav__heart" /> Login
-          </Link>
+
+
+            
+            {!token && (<Link to="/login"><LogIn  size={16} className="nav__heart" /> Login    </Link>)}
+            
+      
         </li>
 
         <li>
-          <button className="logOut-btn" onClick={handleSalir}>salir</button>
+          {token && (
+            <button className="logOut-btn" type="button" onClick={handleSalir}>
+              <LogOut size={16} aria-hidden="true" />
+              Salir
+            </button>
+          )}
         </li>
       </ul>
     </nav>

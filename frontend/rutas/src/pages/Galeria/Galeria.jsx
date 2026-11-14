@@ -52,13 +52,13 @@ function Galeria() {
 
     const borrarImagen = async(photo)=>{
         try {
-            await deleteGaleria(photo);
+             const eliminar = await deleteGaleria(photo._id);
         
             setGaleria((prevGaleria) => 
-            prevGaleria.filter((p)=> p.id !== photo));
+            prevGaleria.filter((p)=> p._id !== eliminar.borrar._id));
 
         } catch (error) {
-            console.log(error)
+            console.log(error, 'error al elimianr en galkeria')
         }
 
     }
@@ -190,7 +190,7 @@ function Galeria() {
                                     type="button"
                                     aria-label={`Eliminar foto `}
                                     title="Eliminar foto"
-                                    onClick={()=> borrarImagen(photo.id)}
+                                    onClick={()=> borrarImagen(photo)}
 
                                 >
                                     <Trash2 size={17} aria-hidden="true" />

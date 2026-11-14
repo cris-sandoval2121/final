@@ -35,7 +35,10 @@ function Guardados() {
                     // console.log(guardadosEncontrados);
 
                     if (!guardadosEncontrados) return null;
-                    return { ...post, idConector: guardadosEncontrados._id };
+                    return { ...post, 
+                        idConector: guardadosEncontrados._id
+                        
+                     };
                 }).filter(Boolean);
                 setGuardados(cargarPosteos);
 

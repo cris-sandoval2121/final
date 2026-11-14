@@ -89,10 +89,8 @@
     overflow: hidden;
     display: block;
     
-    width:80%;
-    /* width: 500px; */
-    object-fit: cover;
-    /* max-height:50%; */
+    width: 100%;
+    object-fit: contain;
     max-height:550px;
 }
 
@@ -107,6 +105,7 @@
 
 .post__contenido {
     padding: 20px;
+   
 }
 
 .post__comentario {
@@ -116,6 +115,7 @@
     line-height: 1.4;
     /* word-break: break-all; */
     word-wrap: break-word;
+      white-space: pre-wrap;
 
 
 }

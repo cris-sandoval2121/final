@@ -43,6 +43,19 @@ html[data-theme="dark"] .nav__theme-toggle:hover {
     background: #4b3e55;
 }
 
+html[data-theme="dark"] .logOut-btn {
+    border-color: #a94d64;
+    background: #482b38;
+    color: #ffdce5;
+}
+
+html[data-theme="dark"] .logOut-btn:hover,
+html[data-theme="dark"] .logOut-btn:active {
+    border-color: #e27b94;
+    background: #a94d64;
+    color: #fff;
+}
+
 html[data-theme="dark"] .perfil,
 html[data-theme="dark"] .post,
 html[data-theme="dark"] .sidebar__card,

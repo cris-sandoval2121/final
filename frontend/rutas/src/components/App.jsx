@@ -20,15 +20,35 @@ function App() {
                     <Protegido>
                         <Main />
                     </Protegido>
-                </div>}/>
+                </div>} />
 
-                <Route path="/guardados" element={<Guardados />} />
+                <Route path="/guardados" element={
+                    <Protegido>
+                        
+                    <Guardados />
+                    </Protegido>
 
-                <Route path="/buscar" element={<Buscar />} />
+                } />
 
-                <Route path="/galeria" element={<Galeria />} />
+                <Route path="/buscar" element={
+                    <Protegido>
+                        <Buscar />
+                    </Protegido>
 
-                <Route path="/Protegido" element={<Protegido />} />
+                } />
+
+                <Route path="/galeria" element={
+                    <Protegido>
+                        <Galeria />
+                    </Protegido>
+                } />
+
+                <Route path="/Protegido" element={
+                    <Protegido>
+                        <Protegido />
+                    </Protegido>
+
+                } />
 
                 <Route path="/login" element={<Login />} />
 
