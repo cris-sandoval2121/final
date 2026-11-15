@@ -1,22 +1,27 @@
 import Post from "../Post/Post";
 import Header from "../Header/Header";
+import Forma from "../Forma/Forma.jsx";
 import PopupForm from "../PopupForm/PopupForm";
 import CreatePost from "../CreatePost/CreatePost";
 import { useState, useEffect } from "react";
 import CreatePostPopup from "../CreatePostPopup/CreatePostPopup";
 import Sidebar from "../Sidebar/Sidebar";
-import AnimeGallery from "../AnimeGalery/AnimeGalery";
 import PopupImagen from "../PopupImagen/PopupImagen";
 import {
   getPublicaciones,
   createPublicacion,
   delatePublicacion,
   // updatePost,
+  getPerfil,
+  postPerfil,
+  actualizarPerfil,
+  postGuardado,
   getGuardados,
-  posrGuardadosId,
   deleteGuardado,
+  updatePost,
 } from "../../utils/Api";
-// import { useSearchParams } from "react-router-dom";
+// import { set } from "mongoose";
+// import { set } from "mongoose";
 
 function Main() {
   const [activePopup, setActivePopup] = useState(null);
@@ -25,95 +30,193 @@ function Main() {
   const [activePopupImagen, setActivePopupImagen] = useState(null); //popup imagentexto
 
   const [posts, setPosts] = useState([]); //se crea la memoria  donde se guarda el array
-  const [Guardado, setGuardados] = useState([]);
+  const [perfil, setPerfil] = useState([]);
+  const [guardados, setGuardados] = useState([]);
+
+  const [isProfileLoaded, setIsProfileLoaded] = useState(false);
+  const [profileLoadError, setProfileLoadError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingBorrando, setIsLoadingBorrando] = useState(null);
+  const [isLoadingLike, setIsLoadingLike] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const cargarGuardadosBtn = async () => {
-      try {
-        const data = await getGuardados();
-        setGuardados(data);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    cargarGuardadosBtn();
-  }, []);
+    let cancelled = false;
 
-  useEffect(() => {
     const cargarPublicaciones = async () => {
+      setError("");
+      setIsLoading(true);
       try {
         const data = await getPublicaciones();
 
-        setPosts([...data].reverse());
+        if (!cancelled) setPosts([...data.datos].reverse());
       } catch (error) {
         console.error(error);
+        if (!cancelled) setError("No se pudieron cargar las publicaciones.");
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     cargarPublicaciones();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const postTextConect = async (texto, imagen, guardado, likes) => {
+  useEffect(() => {
+    const cargarBtnGuardados = async () => {
+      try {
+        const data = await getGuardados();
+        setGuardados(data.obtenerGuardado);
+      } catch (error) {
+        console.error("error al cargar los guardados");
+      }
+    };
+    cargarBtnGuardados();
+  }, []);
+
+  const postTextConect = async (text, imagen) => {
     //este es el POST
     //se crea la funsion donde se obtiene la info necesaria
     const nuevoPost = {
-      texto: texto,
+      text: text,
       imagen: imagen,
-      guardado: guardado,
-      likes: likes,
+      likes: false,
+      // guardado: false
     };
 
     try {
       const postCreado = await createPublicacion(nuevoPost);
-      setPosts((prevPosts) => [
-        //se modifica la memoria con una copia mas lo nuevos datos
-        postCreado,
-        ...prevPosts,
-        /* en lugar de usar nuevoPost use postCreado porque postCreado ya tiene la info despues de [asar porla api] */
-      ]);
+      setPosts((prevPosts) => [postCreado.nuevoPost,...prevPosts,]);
     } catch (error) {
       console.error(error);
     }
   };
 
   const deletePost = async (id) => {
+    setIsLoadingBorrando(id);
     try {
       await delatePublicacion(id);
       setPosts((previousPosts) =>
-        previousPosts.filter((post) => post.id !== id),
+        previousPosts.filter((post) => post._id !== id),
       );
     } catch (error) {
       console.error(error);
+    } finally {
+      setIsLoadingBorrando(null);
     }
   };
 
-  const postGuardados = async (publicacionId) => {
-    const guardadoExistente = Guardado.find(
-      (guardado) => guardado.publicacionId === publicacionId,
-     ); //compara entre el mismo si, y guarda
+  const onLike = async (post) => {
+    const cambio = !post.likes;
 
     try {
-      // Si ya esta guardado → eliminarlo
-      if (guardadoExistente) {
-        await deleteGuardado(guardadoExistente.id); // "ojo" id de guuardado no de la publicacion 
+    setIsLoadingLike(post._id);
 
-        setGuardados((prevGuardados) =>
-          prevGuardados.filter(
-            (guardado) => guardado.id !== guardadoExistente.id, // todos los guardados ecepto el eliminado
-          ),
-        );
-      } else {
-        // Si no está guardado → guardarlo
-        const idPost = {
-          publicacionId: publicacionId,
-        };
-
-        const idGuardado = await posrGuardadosId(idPost); //se envia al post guadados
-
-        setGuardados((prevGuardados) => [...prevGuardados, idGuardado]);
-      }
+      const updateLike = await updatePost(post, { likes: cambio });
+      setPosts((prev) =>
+        prev.map((prev) =>
+          prev._id === updateLike.publicacionlikeada._id
+            ? updateLike.publicacionlikeada
+            : prev,
+        ),
+      );
     } catch (error) {
       console.error(error);
+    }finally{
+    setIsLoadingLike(false);
+
+    }
+  };
+
+  // const resultado = guardados.find((guardado)=> guardado.publicacionId === guardado.publicacionId);
+
+  // console.log(resultado)
+
+  // console.log(guardados.publicacionId);
+  const onGuardado = async (post) => {
+    // verificar si existe en el estado del get
+    // const existeId = guardados.find((guardado)=> guardado.publicacionId === post._id);
+
+    const existeId = guardados.find(
+      (guardado) => guardado.publicacionId === post._id,
+    );
+    // console.log(existeId);
+
+    try {
+      if (existeId) {
+        const borrar = await deleteGuardado(existeId._id) //se borra el guardado id o el id del post
+        setGuardados((prev)=> prev.filter((item)=> item.publicacionId !== borrar.objetoeliminar.publicacionId))
+      } else {
+        const subir = {
+          publicacionId: post._id,
+        };
+        const guardar = await postGuardado(subir);
+        setGuardados((prev) => [ guardar.guardadodata, ...prev]);
+      }
+
+    } catch (error) {
+      console.error("error al subir o elimianr");
+    }
+  };
+  /////////////////////////////////////
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const cargarPerfil = async () => {
+      try {
+        const data = await getPerfil();
+        if (!cancelled) {
+          setPerfil(data.perfiles);
+          setIsProfileLoaded(true);
+        }
+      } catch (error) {
+        console.error(error);
+        if (!cancelled) {
+          setProfileLoadError(
+            "No se pudo cargar el perfil. Recarga la página antes de editarlo.",
+          );
+        }
+      }
+    };
+
+    cargarPerfil();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const subirPerfil = async (nombre, avatar, description, banner) => {
+    const perfilDatos = {
+      //este es el objeto que se envia al backend
+      nombre,
+      avatar,
+      description,
+      banner,
+    };
+
+    try {
+      let respuesta;
+
+      if (perfil.length === 0) {
+        respuesta = await postPerfil(perfilDatos);
+      } else {
+        respuesta = await actualizarPerfil(perfil[0], perfilDatos);
+      }
+
+      const resultado = respuesta.perfilActualizado ?? respuesta.nuevoPerfil;
+
+      if (!resultado) {
+        throw new Error("error al subir o actualizar perfil");
+      }
+
+      setPerfil([resultado]);
+    } catch (error) {
+      console.error(error);
+      throw error;
     }
   };
 
@@ -132,34 +235,76 @@ function Main() {
   function close() {
     setActivePopup(null);
     setActive(null);
-    setActivePopupImagen(null)
+    setActivePopupImagen(null);
   }
+
+  const isProfileLoading = !isProfileLoaded && !profileLoadError;
+  const publicacionesCuenta = posts.length;
+
+  const [verForma, setVerForma] = useState(null);
+
+  const closeForma = () => {
+    setVerForma(null);
+  };
 
   return (
     <>
-      <Header handlePopup={handlePopup} />
+      <Header
+        handlePopup={handlePopup}
+        perfil={perfil}
+        isProfileLoading={isProfileLoading}
+      />
+
+      {/* <div className="mostrar__input" onClick={()=> setVerForma(!null)}>!</div>
+
+      {verForma && (<Forma closeForma={closeForma}/>)} */}
 
       <main className="main-layout">
         <div className="main-layout__feed">
-          <CreatePost handlePopupCreatePost={handlePopupCreatePost} />
+          <CreatePost
+            handlePopupCreatePost={handlePopupCreatePost}
+            perfil={perfil[0]}
+          />
           <Post
+            perfil={perfil[0]}
             handlePopupImagen={handlePopupImagen}
             onDeletePost={deletePost}
             posts={posts}
-            postGuardados={postGuardados}
-            Guardado={Guardado}
+            guardados={guardados}
+            onGuardado={onGuardado}
+            isLoading={isLoading}
+            error={error}
+            isLoadingBorrando={isLoadingBorrando}
+            onLike={onLike}
+            isLoadingLike={isLoadingLike}
           />
         </div>
-        <Sidebar />
-        <AnimeGallery />
-        {/* <PopupImagen/> */}
+
+        <Sidebar
+          publicacionesCuenta={publicacionesCuenta}
+          perfil={perfil[0]}
+          handlePopup={handlePopup}
+        />
       </main>
 
-      {activePopup && <PopupForm close={close} type={activePopup} />}
-
+      {activePopup && (
+        <PopupForm
+          key={`${activePopup}-${isProfileLoaded}`}
+          close={close}
+          type={activePopup}
+          perfil={perfil[0]}
+          isProfileLoaded={isProfileLoaded}
+          profileLoadError={profileLoadError}
+          subirPerfil={subirPerfil}
+        />
+      )}
 
       {activePopupImagen && (
-        <PopupImagen activePopupImagen={activePopupImagen} close={close} />
+        <PopupImagen
+          activePopupImagen={activePopupImagen}
+          close={close}
+          perfil={perfil}
+        />
       )}
 
       {activee && (

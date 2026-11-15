@@ -1,7 +1,7 @@
 .popup-imagen {
-  width: 800px;
-  max-width: 90%;
-  max-height: 90vh;
+  width: min(800px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
   background-color: #ffffff;
   border-radius: 12px;
   padding: 20px;
@@ -14,7 +14,7 @@
   position: relative;
   z-index: 1;
 
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
   overflow-y: auto;
 }
 
@@ -39,11 +39,18 @@
   font-weight: 600;
   color: #222;
 }
+.contenedor__box{
+  position: relative;
+  width: 100%;
+  text-overflow: clip;
+  overflow-wrap: break-word;
+}
 
 /* Imagen principal */
 .popup__imagen {
   width: 100%;
-  max-height: 550px;
+  min-height:100px;
+  max-height: min(80vh, calc(100vh - 150px));
   object-fit: contain;
   border-radius: 8px;
   display: block;
@@ -51,26 +58,82 @@
 
 /* Descripción */
 .popup__descrip {
+  background: linear-gradient(rgba(0, 0, 0, 0.401), rgba(0, 0, 0, 0.653), rgb(0, 0, 0));
+  backdrop-filter: blur(4px);
+  position: absolute;
+  overflow-y: auto;
+  text-overflow: clip;
+  max-height: calc(100% - 25px);
+  bottom: 0;
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: #444;
+  color: #fafafa;
+  padding: 20px;
+   word-wrap: break-word;
+      white-space: pre-wrap;
+}
+
+/* Scrollbar de la descripción */
+.popup__descrip {
+  overflow-y: auto;
+  scrollbar-width: thin; 
+  scrollbar-color: #bd83d6 rgba(255, 255, 255, 0.08);
+}
+
+/* Ancho */
+.popup__descrip::-webkit-scrollbar {
+  width: 7px;
+}
+
+/* Fondo de la scrollbar */
+.popup__descrip::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+/* Barra que se desplaza */
+.popup__descrip::-webkit-scrollbar-thumb {
+  background: #bd83d6;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Cuando pasas el mouse */
+.popup__descrip::-webkit-scrollbar-thumb:hover {
+  background: #e0a6f5;
+}
+
+
+.popup__btn-ver, .popup__btn-ocultar{
+  z-index: 1;
+  background-color: red;
+  color: white;
+  border: none;
+  min-width: 40px;
+  max-width: 170px;
+  padding: 4px;
+  border-radius: 4px;
 }
 
 
 /* Responsive */
 @media screen and (max-width: 600px) {
   .popup-imagen {
-    width: 95%;
-    padding: 15px;
+    width: calc(100vw - 32px);
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    padding: 12px;
+    gap: 10px;
   }
 
   .popup__imagen {
-    max-height: 400px;
+    max-height: min(400px, calc(100vh - 150px));
   }
 
   .popup__descrip {
     font-size: 14px;
+    padding: 12px;
   }
 }
 
@@ -81,6 +144,6 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: rgba(0, 0, 0, 0.65);
+  background-color: rgba(0, 0, 0, 0.489);
   z-index: 1000;
 }
