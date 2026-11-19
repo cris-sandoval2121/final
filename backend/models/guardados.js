@@ -1,8 +1,16 @@
 import mongoose from "mongoose";
 
 const guardadosSchema = new mongoose.Schema({
-    publicacionId:{
-        type: String, require: true,
+        usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "usuario",
+        required: true
+    },
+
+    publicacion: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Post",
+        required: true
     }
 })
 

@@ -2,21 +2,32 @@ import jwt from "jsonwebtoken";
 
 const checkToke = (req, res, next) => {
     try {
+
+              // 1. Comprobar configuración
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET no está configurado");
+
+            return res.status(500).json({
+                message: "Error de configuración del servidor",
+            });
+        }
+
+
         const autorization = req.headers.authorization;
 
         if (!autorization) {
-            return res.status(400).json({
+            return res.status(401).json({
                 mesnaje: "forbiden, acceso no autorizado",
-                data: autorization,
+                // data: autorization,
             });
         }
             // esta linia es generica todo la debe de tenmer para chequear un token
 
             const token = autorization.split(" ")[1];
             if (!token) {
-                return res.status(400).json({
+                return res.status(401).json({
                     mesnaje: "forbiden, acceso no autorizado tkm",
-                    data: autorization,
+                    // data: autorization,
                 });
             }
 

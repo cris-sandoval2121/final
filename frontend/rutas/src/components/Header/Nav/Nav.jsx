@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 const THEME_STORAGE_KEY = "rutas-theme";
 
 function Nav() {
+
+  // const [data, setDatas]  = ('algo');
   const [isDarkMode, setIsDarkMode] = useState(
     () => localStorage.getItem(THEME_STORAGE_KEY) === "dark",
   );

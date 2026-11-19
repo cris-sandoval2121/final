@@ -3,16 +3,29 @@ import mongoose from "mongoose";
 const postSchema = new mongoose.Schema({
     text: {
         type: String,
+        required: true,
     },
     imagen: {
         type: String,
+        required: true,
     },
-    guardado: {
-        type: Boolean
-    },
-    likes: {
-        type: Boolean
+ 
+    // Usuarios que dieron like
+        likes: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "usuario",
+            },
+        ],
+    // Relación con el usuario propietario
+    usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "usuario",
+        required: true
     }
+
+}, {
+    timestamps: true,
 })
 
 const Post = mongoose.model("Post", postSchema);

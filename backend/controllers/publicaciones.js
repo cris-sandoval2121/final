@@ -1,9 +1,19 @@
 import Post from "../models/post.js";
+import usuario from "../models/Usuario.js";
 
 export const postPublicaciones = async (req, res) => {
     try {
-        const datos = req.body;
-        const nuevoPost = await Post.create(datos);
+        const { text, imagen, guardado, } = req.body;
+        const nuevoPost = await Post.create({
+            text,
+            imagen,
+            guardado,
+    
+
+            //el propietario viene del token
+            usuario: req.user.id
+
+        });
 
         res.status(201).json({
             mensaje: "recibi los datos correctamente",
@@ -20,8 +30,10 @@ export const postPublicaciones = async (req, res) => {
 
 export const getPublicaciones = async (req, res) => {
     try {
-        const info = req.body;
-        const datos = await Post.find(info);
+        // const info = req.body;
+        const datos = await Post.find({
+            usuario: req.user.id,
+        }).populate("usuario", "username").sort({ createdAt: -1 });
 
         res.json({
             datos: datos,
@@ -38,7 +50,10 @@ export const getPublicaciones = async (req, res) => {
 export const deletePublicacion = async (req, res) => {
     try {
         const { id } = req.params;
-        const objetoeliminar = await Post.findByIdAndDelete(id);
+        const objetoeliminar = await Post.findOneAndDelete({
+            _id: id,
+            usuario: req.user.id,
+        });
 
         if (!objetoeliminar) {
             return res.status(404).json({ mensaje: "documento no encontrado" });
@@ -59,11 +74,48 @@ export const deletePublicacion = async (req, res) => {
 export const putPublicacion = async (req, res) => {
     try {
         const { id } = req.params;
-        const publicacionLike = req.body;
-        const publicacionlikeada = await Post.findByIdAndUpdate(
-            id,
-            publicacionLike,
-            { new: true },
+        const { text, imagen } = req.body;
+
+
+        if (
+            (text !== undefined && typeof text !== "string") ||
+            (imagen !== undefined && typeof imagen !== "string")
+        ) {
+            return res.status(400).json({
+                mensaje: "Datos de publicación inválidos",
+            });
+        }
+
+        if (text === undefined && imagen === undefined) {
+            return res.status(400).json({
+                mensaje: "No hay datos para actualizar",
+            });
+        }
+
+        const datosActualizados = {};
+
+        if (text !== undefined) {
+            datosActualizados.text = text;
+        }
+
+        if (imagen !== undefined) {
+            datosActualizados.imagen = imagen;
+        }
+
+
+
+        const publicacionlikeada = await Post.findOneAndUpdate(
+            {
+                _id: id,
+                usuario: req.user.id,
+            },
+            {
+                $set: datosActualizados,
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
         );
 
         if (!publicacionlikeada) {

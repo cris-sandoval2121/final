@@ -9,10 +9,12 @@ function Registrarte() {
     const navigate = useNavigate();
 
     const [registerData, setRegisterData] = useState({
+        username: '',
         email:'',
         password:'',
         passwordrepeat: '', 
     });
+    const [error, setError] = useState("");
 
     const handleChange=(e)=>{
         const {name , value} = e.target;
@@ -23,25 +25,21 @@ function Registrarte() {
     e.preventDefault();
 
     const valores = {
+        username: registerData.username,
         email: registerData.email,
         password: registerData.password,
         passwordrepeat: registerData.passwordrepeat,
     }
 
     try {
-     await register(valores);
-
-       
+        setError("");
+        await register(valores);
         navigate("/login")
-
-       
     } catch (error) {
-        console.error(error, 'error al registrar');
+        console.error("Error al registrar:", error);
+        setError(error.message || "No se pudo completar el registro");
     }
  }
-
- console.log(registerData)
-    
 
     return ( 
       
@@ -55,13 +53,27 @@ function Registrarte() {
         </div>
 
         <form className="login-page__form" onSubmit={(e)=>submit(e)}>
+            <input
+                className="login-page__input"
+                id="username"
+                type="text"
+                placeholder="elige un nombre de usuario"
+                name="username"
+                minLength={3}
+                maxLength={20}
+                pattern="[A-Za-z0-9_]{3,20}"
+                autoComplete="username"
+                required
+                onChange={handleChange}
+            />
+            <label className="login-page__label" htmlFor="username">nombre de usuario</label>
             <input className="login-page__input" type="text" placeholder="ingresa tu Gmail" name="email" onChange={handleChange}></input>
             <label className="login-page__label">email</label>
             <input className="login-page__input" type="password"  placeholder="ingresa tu password" name="password" onChange={handleChange}></input>
             <label className="login-page__label">password</label>
             <input className="login-page__input" type="password"  placeholder="verifica tu password" name="passwordrepeat" onChange={handleChange}></input>
             
-
+            {error && <p className="login-page__error" role="alert">{error}</p>}
             <button className="login-page__submit" type="submit">enviar</button>
         </form>
 

@@ -226,32 +226,51 @@
     .perfil {
         padding: 14px;
         gap: 14px;
+
     }
 
     .perfil__contenedorUno {
-        display: grid;
+        /* display: grid;
         grid-template-columns: 72px minmax(0, 1fr);
         align-items: center;
-        gap: 8px 12px;
+        gap: 8px 12px; */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        /* background-color: red; */
     }
 
     .perfil__imagen {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        width: 72px;
-        height: auto;
-        aspect-ratio: 1 / 1;
+        position: relative;
+        top: -60px;
+        /* margin-bottom: 200px; */
+        width: 160px;
     }
 
     .perfil__card {
-        grid-column: 2;
-        grid-row: 1;
+        /* background-color: red; */
+        margin-top: -70px;
     }
 
     .perfil__nombre {
-        font-size: 1.45rem;
+        font-size: 1.95rem;
         overflow-wrap: anywhere;
+        text-align: center;
+        margin: 0 auto;
+        position: relative;
+        transition: all  2.4s;
     }
+     .perfil__nombre::before{
+        transition: all  12.4s;
+        content: '';
+        height: 3px;
+        width:100%;
+        position: absolute;
+        bottom:0%;
+        background-color: red;
+     }
 
     .perfil__descrip {
         font-size: 1rem;

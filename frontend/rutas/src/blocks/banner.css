@@ -8,17 +8,15 @@
 
 .banner__imagen {
     width: 100%;
-    height: clamp(130px, 22vw, 280px);
+    height: clamp(130px, 24vw, 280px);
     object-fit: cover;
-    /* object-position: 100% 34%; */
+    /* object-position: 0% 14%; */
     display: block;
     border-radius: 10px;
     overflow: hidden;
 }
 
-.banner{
-    background-color: ;
-}
+
 
 .banner__loading {
     display: grid;

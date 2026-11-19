@@ -9,13 +9,14 @@ export const register = async (valores) => {
         body: JSON.stringify(valores),
     });
 
+    const data = await response.json();
+
     if(!response.ok){
-        throw new Error(error , 'erro al registra en el front');
+        throw new Error(data.message || 'Error al registrar');
     }
 
-    return response.json();
+    return data;
 }
-
 export const login = async (valores) => {
     const response = await fetch(`${baseUrl}/login`, {
         method: "POST",
@@ -25,9 +26,11 @@ export const login = async (valores) => {
         body: JSON.stringify(valores),
     });
 
-    if(!response.ok){
-        throw new Error(error , 'erro al login en el front');
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Ocurrió un error al iniciar sesión");
     }
 
-    return response.json();
-}
+    return data;
+};

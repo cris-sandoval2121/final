@@ -130,15 +130,17 @@ function Galeria() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [imagenPopup]);
 
-
+// console.log(galeria[0].usuario.username)
     return (
         <div className="page">
             <Nav />
+           
+           
 
             <main className="gallery">
                 <header className="gallery__heading">
                     <div>
-                        <h1 className="gallery__title">Galería</h1>
+                        <h1 className="gallery__title">Galería {galeria[0]?.usuario.username}</h1> 
                         <p className="gallery__subtitle">Tu colección de imágenes</p>
                     </div>
 

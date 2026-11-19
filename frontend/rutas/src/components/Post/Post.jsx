@@ -91,9 +91,14 @@ function PostIndividual({
 
 
 
-      const estaGuardado = guardados.some((guardado)=>
-         guardado.publicacionId === post._id);
+      const estaGuardado = guardados.some((guardado) => {
+    const publicacionId =
+        typeof guardado.publicacion === "object"
+            ? guardado.publicacion?._id
+            : guardado.publicacion;
 
+    return String(publicacionId) === String(post._id);
+});
     
   return (
     <article className="post" id={`post-${post._id}`}>
@@ -118,6 +123,43 @@ function PostIndividual({
           alt="Publicación"
           onClick={() => handlePopupImagen(post.imagen, post.text)}
         />
+        <div className="post__acciones">
+          {isLoadingLike === post._id ? (
+            <LoaderCircle className="post__like-loader" />
+          ) : (
+            <button
+              className={
+                post.likes ? "post__boton-likeado" : "post__boton"
+              }
+              type="button"
+              onClick={() => onLike(post)}
+              aria-label={post.likes ? "Quitar me gusta" : "Dar me gusta"}
+            >
+              <MessageCircleHeart />
+            </button>
+          )}
+
+          <button
+            className={estaGuardado ? "post__boton-guardado" : "post__boton"}
+            onClick={() => onGuardado(post)}
+          >
+            {estaGuardado ? "guardado" : "guardar"}
+          </button>
+
+          <button
+            className="post__boton post__boton--eliminar"
+            type="button"
+            aria-label="Eliminar publicación"
+            title="Eliminar publicación"
+            onClick={() => onDeletePost(post._id)}
+          >
+            {isLoadingBorrando === post._id ? (
+              <LoaderCircle />
+            ) : (
+              <Trash2 size={16} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="post__contenido">
@@ -134,44 +176,6 @@ function PostIndividual({
             </button>
           )}
         </p>
-
-        <div className="post__acciones">
-
-          {isLoadingLike === post._id ? (
-            <LoaderCircle className="post__like-loader" />
-          ) : (
-            <button
-              className={
-                post.likes ? "post__boton-likeado" : "post__boton"
-              }
-              type="button"
-              onClick={() => onLike(post)}
-              aria-label={post.likes ? "Quitar me gusta" : "Dar me gusta"}
-            >
-              <MessageCircleHeart />
-            </button>
-          )}
-
-          <button className={ estaGuardado? "post__boton-guardado" :"post__boton"}
-          onClick={()=>onGuardado(post)}
-          >
-            { estaGuardado? "guardado" : 'guardar'}
-          </button>
-
-          <button
-            className="post__boton post__boton--eliminar"
-            type="button"
-            aria-label="Eliminar publicación"
-            title="Eliminar publicación"
-           onClick={() => onDeletePost(post._id)}
-          >
-            {isLoadingBorrando === post._id ? (
-              <LoaderCircle />
-            ) : (
-              <Trash2 size={16} aria-hidden="true" />
-            )}
-          </button>
-        </div>
       </div>
     </article>
   );

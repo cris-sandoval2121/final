@@ -30,7 +30,7 @@ function Guardados() {
 
                 const cargarPosteos = cargarPosts.map((post) => {
                     const guardadosEncontrados = cargarGuardados.find((guardados) =>
-                        guardados.publicacionId === post._id);
+                        guardados.publicacion?._id === post._id);
 
                     // console.log(guardadosEncontrados);
 
@@ -68,10 +68,10 @@ useEffect(() => {
 
     const borrarGuardado = async (posteo) => {
         try {
-            const borrar = await deleteGuardado(posteo.idConector);
+            await deleteGuardado(posteo.idConector);
             setGuardados((prev) =>
                 prev.filter((item) =>
-                    item.idConector !== borrar.objetoeliminar._id));
+                    item.idConector !== posteo.idConector));
         } catch (error) {
             console.error(error);
         }

@@ -3,7 +3,10 @@ import perfil from "../models/perfil.js";
 export const postPerfil = async (req, res) => {
     try {
         const datos = req.body;
-        const nuevoPerfil = await perfil.create(datos);
+        const nuevoPerfil = await perfil.create({
+            ...datos,
+            usuario: req.user.id,
+        });
 
         res.status(201).json({
             mensaje: "perfil datos creados",
@@ -22,9 +25,11 @@ export const putPerfil = async (req, res) => {
     try {
         const { id } = req.params;
         const datosActualizados = req.body;
-        const perfilActualizado = await perfil.findByIdAndUpdate(
-            id,
-            datosActualizados,
+        const perfilActualizado = await perfil.findOneAndUpdate(
+            {_id: id, 
+            usuario: req.user.id,
+            },
+            {$set: datosActualizados},            
             { new: true, runValidators: true },
         );
 
@@ -47,7 +52,9 @@ export const putPerfil = async (req, res) => {
 
 export const getPerfil = async (req, res) => {
     try {
-        const perfiles = await perfil.find();
+        const perfiles = await perfil.find({
+            usuario: req.user.id,
+        });
         res.status(200).json({
             perfiles,
         });

@@ -1,8 +1,11 @@
 import galeria from "../models/galeria.js";
+import usuario from "../models/Usuario.js";
 
 export const getGaleria = async (req, res) => {
     try {
-        const imagen = await galeria.find();
+        const imagen = await galeria.find({
+            usuario: req.user.id,
+        }).populate("usuario", "username email" ).sort({ createdAt: -1 });
 
         res.status(200).json({
             imagen,
@@ -20,8 +23,11 @@ export const getGaleria = async (req, res) => {
 
 export const postGaleria = async (req, res) => {
     try {
-        const data = req.body;
-        const nuevaGaleria = await galeria.create(data);
+        // const data = req.body;
+        const nuevaGaleria = await galeria.create({
+            imagenGaleria: req.body.imagenGaleria,
+            usuario: req.user.id,
+        });
 
         res.status(200).json({
             mensaje: "la imagen se subio correctamente",
@@ -39,7 +45,10 @@ export const postGaleria = async (req, res) => {
 export const deleteGaleria = async (req, res)=>{
     try {
         const {id} = req.params;
-        const borrar = await galeria.findByIdAndDelete(id);
+        const borrar = await galeria.findOneAndDelete({
+            _id: id,
+            usuario: req.user.id,
+        });
 
         if(!borrar){
             return res.status(400).json({

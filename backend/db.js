@@ -2,10 +2,11 @@ import mongoose from "mongoose";
 
 const connectDB = async () => {
     try {
-        await mongoose.connect("mongodb://localhost:27017/post")
+        await mongoose.connect(process.env.MONGODB_URI)
         console.log('conectado al cervidor de mongo db ');
     } catch (error) {
-        console.error(error, 'error al conectar a mongo');
+        console.error( 'error al conectar a mongo', error.message);
+        process.exit(1);
     }
 
 }

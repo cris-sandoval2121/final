@@ -2,8 +2,11 @@ import guardados from "../models/guardados.js";
 
 export const postGuardado = async (req, res) => {
     try {
-        const data = req.body;
-        const guardadodata = await guardados.create(data);
+        const {publicacion }= req.body;
+        const guardadodata = await guardados.create({
+            publicacion,
+            usuario: req.user.id,
+        });
 
         if (!guardadodata) {
             return res.status(404).json({ mensaje: "guardado no excitoso" });
@@ -24,7 +27,9 @@ export const postGuardado = async (req, res) => {
 
 export const getGuardados = async (req, res) => {
     try {
-        const obtenerGuardado = await guardados.find();
+        const obtenerGuardado = await guardados.find(
+            {usuario: req.user.id}
+        ).populate("publicacion");
 
         if(!obtenerGuardado){
             return res.status(400).json({
@@ -47,7 +52,10 @@ export const getGuardados = async (req, res) => {
 export const deleteGuardado = async (req, res) => {
     try {
         const { id } = req.params;
-        const objetoeliminar = await guardados.findByIdAndDelete(id);
+        const objetoeliminar = await guardados.findOneAndDelete({
+            _id: id,
+            usuario: req.user.id,
+        });
 
         if (!objetoeliminar) {
             return res.status(404).json({ mensaje: "documento no encontrado" });

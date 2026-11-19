@@ -49,7 +49,7 @@ function Main() {
       try {
         const data = await getPublicaciones();
 
-        if (!cancelled) setPosts([...data.datos].reverse());
+        if (!cancelled) setPosts([...data.datos]);
       } catch (error) {
         console.error(error);
         if (!cancelled) setError("No se pudieron cargar las publicaciones.");
@@ -83,13 +83,13 @@ function Main() {
     const nuevoPost = {
       text: text,
       imagen: imagen,
-      likes: false,
+      // likes: false,
       // guardado: false
     };
 
     try {
       const postCreado = await createPublicacion(nuevoPost);
-      setPosts((prevPosts) => [postCreado.nuevoPost,...prevPosts,]);
+      setPosts((prevPosts) => [ postCreado.nuevoPost, ...prevPosts]);
     } catch (error) {
       console.error(error);
     }
@@ -138,20 +138,24 @@ function Main() {
   // console.log(guardados.publicacionId);
   const onGuardado = async (post) => {
     // verificar si existe en el estado del get
-    // const existeId = guardados.find((guardado)=> guardado.publicacionId === post._id);
+    
 
-    const existeId = guardados.find(
-      (guardado) => guardado.publicacionId === post._id,
-    );
+    const existeId = guardados.find((guardado)=>{
+       const publicacionId =
+            typeof guardado.publicacion === "object"
+                ? guardado.publicacion?._id
+                : guardado.publicacion;
+                return String(publicacionId) === String(post._id);
+    });
     // console.log(existeId);
 
     try {
       if (existeId) {
-        const borrar = await deleteGuardado(existeId._id) //se borra el guardado id o el id del post
-        setGuardados((prev)=> prev.filter((item)=> item.publicacionId !== borrar.objetoeliminar.publicacionId))
+        await deleteGuardado(existeId._id) //se borra el guardado id o el id del post
+        setGuardados((prev)=> prev.filter((item)=> item._id !== existeId._id))
       } else {
         const subir = {
-          publicacionId: post._id,
+          publicacion: post._id,
         };
         const guardar = await postGuardado(subir);
         setGuardados((prev) => [ guardar.guardadodata, ...prev]);
@@ -241,11 +245,11 @@ function Main() {
   const isProfileLoading = !isProfileLoaded && !profileLoadError;
   const publicacionesCuenta = posts.length;
 
-  const [verForma, setVerForma] = useState(null);
+  // const [verForma, setVerForma] = useState(null);
 
-  const closeForma = () => {
-    setVerForma(null);
-  };
+  // const closeForma = () => {
+  //   setVerForma(null);
+  // };
 
   return (
     <>

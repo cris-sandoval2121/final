@@ -21,7 +21,7 @@ function PopupForm({
     perfil?.banner ||
       "https://i.pinimg.com/originals/c7/1f/1c/c71f1cd83ea73ab458eabe8fed20687f.gif",
   );
-  const [sobremiInput, setSobreMiInput] = useState(perfil?.description || "");
+  const [sobremiInput, setSobreMiInput] = useState(perfil?.description || "agrega algo");
   const [validationError, setValidationError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
