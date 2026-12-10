@@ -11,7 +11,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 const app = express();
-const PORT = 3110;
+const PORT = 'https://rutas.mooo.com';
 app.use(cors());
 dotenv.config();
 
