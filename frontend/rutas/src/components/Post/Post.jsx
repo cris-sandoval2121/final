@@ -24,6 +24,8 @@ function Post({
 
 
 
+
+
   return (
     <div className="postCon contenedordos">
       <div className="post__header">
@@ -77,19 +79,15 @@ function PostIndividual({
 
 }) {
   const [mostrarCompleto, setMostrarCompleto] = useState(false);
+    
+
 
   const limit = 300;
-  // console.log(post)
-
-
   const textoLargo = post.text.length > limit;
-
   const textoMostrar =
     mostrarCompleto || !textoLargo
       ? post.text
       : post.text.slice(0, limit) + "...";
-
-
 
       const estaGuardado = guardados.some((guardado) => {
     const publicacionId =

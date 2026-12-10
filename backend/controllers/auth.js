@@ -1,4 +1,4 @@
-import usuario from "../models/Usuario.js";
+import usuario from "../models/usuario.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
@@ -48,8 +48,8 @@ export const register = async (req, res) => {
         const duplicateUser = await usuario.findOne({
       //or es com,o el if
             $or: [
-                { email: emailNormalizado },
-                { username: usernameNormalizado },
+                { email: emailNormalizado },     // va a buscar esta 
+                { username: usernameNormalizado }, // o va a buscar esta 
             ],
         });
 
@@ -122,7 +122,7 @@ export const login = async (req, res) => {
         //token jwt 
         const token = jwt.sign(
             {
-                id: usuarioEncontrado._id.toString(),  //revuelve el jwt con esto
+                id: usuarioEncontrado._id.toString(),  //revuelve el jwt__secret con esto
                 // email: usuarioEncontrado.email,
             },
             process.env.JWT_SECRET,

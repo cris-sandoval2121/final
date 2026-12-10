@@ -30,6 +30,8 @@ function Galeria() {
         cargarGaleria();
     }, []);
 
+    console.log(galeria)
+
     const postGaleriaImagen = async (imagenGaleria) => {
 
 

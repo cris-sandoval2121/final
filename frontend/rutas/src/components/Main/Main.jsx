@@ -33,6 +33,12 @@ function Main() {
   const [perfil, setPerfil] = useState([]);
   const [guardados, setGuardados] = useState([]);
 
+      const [pagina, setPagina] = useState(1);
+      const [hayMas, setHayMas] = useState(false);
+  const [totalPost, setTotalPost]= useState();
+
+
+
   const [isProfileLoaded, setIsProfileLoaded] = useState(false);
   const [profileLoadError, setProfileLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -47,9 +53,15 @@ function Main() {
       setError("");
       setIsLoading(true);
       try {
-        const data = await getPublicaciones();
+        const data = await getPublicaciones(pagina);
 
-        if (!cancelled) setPosts([...data.datos]);
+        if (!cancelled){
+               setTotalPost(data.totalPublicaciones);
+          setPosts(data.datos);
+          setHayMas(data.hayMas);
+     
+        }
+
       } catch (error) {
         console.error(error);
         if (!cancelled) setError("No se pudieron cargar las publicaciones.");
@@ -63,7 +75,7 @@ function Main() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [pagina]);
 
   useEffect(() => {
     const cargarBtnGuardados = async () => {
@@ -90,6 +102,7 @@ function Main() {
     try {
       const postCreado = await createPublicacion(nuevoPost);
       setPosts((prevPosts) => [ postCreado.nuevoPost, ...prevPosts]);
+      setTotalPost(totalPost=> totalPost + 1);
     } catch (error) {
       console.error(error);
     }
@@ -102,6 +115,8 @@ function Main() {
       setPosts((previousPosts) =>
         previousPosts.filter((post) => post._id !== id),
       );
+      setTotalPost(totalPost=> totalPost - 1);
+
     } catch (error) {
       console.error(error);
     } finally {
@@ -131,14 +146,8 @@ function Main() {
     }
   };
 
-  // const resultado = guardados.find((guardado)=> guardado.publicacionId === guardado.publicacionId);
 
-  // console.log(resultado)
-
-  // console.log(guardados.publicacionId);
   const onGuardado = async (post) => {
-    // verificar si existe en el estado del get
-    
 
     const existeId = guardados.find((guardado)=>{
        const publicacionId =
@@ -146,8 +155,10 @@ function Main() {
                 ? guardado.publicacion?._id
                 : guardado.publicacion;
                 return String(publicacionId) === String(post._id);
+
     });
-    // console.log(existeId);
+    console.log(guardados);
+    console.log(existeId);
 
     try {
       if (existeId) {
@@ -157,7 +168,7 @@ function Main() {
         const subir = {
           publicacion: post._id,
         };
-        const guardar = await postGuardado(subir);
+        const guardar = await postGuardado(subir); /// separar 
         setGuardados((prev) => [ guardar.guardadodata, ...prev]);
       }
 
@@ -165,6 +176,8 @@ function Main() {
       console.error("error al subir o elimianr");
     }
   };
+
+// const deleteGuardado 
   /////////////////////////////////////
 
   useEffect(() => {
@@ -242,17 +255,39 @@ function Main() {
     setActivePopupImagen(null);
   }
 
+
   const isProfileLoading = !isProfileLoaded && !profileLoadError;
-  const publicacionesCuenta = posts.length;
+  const publicacionesCuenta = totalPost;
 
-  // const [verForma, setVerForma] = useState(null);
+  // const [ user, setUser] = useState({
+  //   name: 'cris',
+  //   settings:{
+  //     theme: "light",
+  //     notification: true,
+  //   },
+  // });
 
-  // const closeForma = () => {
-  //   setVerForma(null);
+
+  // const togelTheme =()=>{
+  //   setUser((prev)=>({
+  //     ...prev,
+  //     settings:{
+  //       ...prev.settings,
+  //       theme: prev.settings.theme === "dark"? "light": "dark"
+  //     }
+  //   }))
   // };
+
+  // console.log(user)
+
+
+
+
 
   return (
     <>
+    {/* <p>current theme:{user.settings.theme}</p>
+    <button onClick={togelTheme}>click</button> */}
       <Header
         handlePopup={handlePopup}
         perfil={perfil}
@@ -317,6 +352,19 @@ function Main() {
           close={close}
         ></CreatePostPopup> // la function osea posttexconeccte la envia donde obntendra la info
       )}
+
+  <button
+  onClick={() => setPagina(p => Math.max(1, p - 1))}
+  disabled={pagina === 1}
+>
+  Anterior
+</button>
+
+<button onClick={() => setPagina(p => p + 1)}
+  disabled={!hayMas}>
+  Siguiente
+</button>
+
     </>
   );
 }

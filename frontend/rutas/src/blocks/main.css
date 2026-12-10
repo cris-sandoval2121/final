@@ -13,3 +13,48 @@
 .main-layout__feed .create-post {
     margin-top: 0;
 }
+
+.page > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 112px;
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #f485c6;
+    color: #222;
+    font: inherit;
+    font-weight: 600;
+    box-shadow: 3px 4px 0 #000;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.page > button + button {
+    margin-left: 10px;
+}
+
+.page > button:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 3px 6px 0 #000;
+}
+
+.page > button:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #000;
+}
+
+.page > button:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+}
+
+@media (max-width: 390px) {
+    .page > button {
+        min-width: 0;
+        padding: 0 14px;
+    }
+}

@@ -2,7 +2,7 @@
 function Statistics({publicacionesCuenta}) {
 
 const statistics = [
-  { value: publicacionesCuenta, label: "Publicaciones" },
+  { value: publicacionesCuenta,  label: "Publicaciones" },
   { value: "0", label: "Seguidores" },
   { value: "0", label: "Siguiendo" },
 ];

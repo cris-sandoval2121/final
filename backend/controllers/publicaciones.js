@@ -1,18 +1,16 @@
 import Post from "../models/post.js";
-import usuario from "../models/Usuario.js";
+import usuario from "../models/usuario.js";
 
 export const postPublicaciones = async (req, res) => {
     try {
-        const { text, imagen, guardado, } = req.body;
+        const { text, imagen, guardado } = req.body;
         const nuevoPost = await Post.create({
             text,
             imagen,
             guardado,
-    
 
             //el propietario viene del token
-            usuario: req.user.id
-
+            usuario: req.user.id,
         });
 
         res.status(201).json({
@@ -29,14 +27,30 @@ export const postPublicaciones = async (req, res) => {
 };
 
 export const getPublicaciones = async (req, res) => {
+    const pagina = Number(req.query.pagina) || 1;
+    const limite = Number(req.query.limite) || 10;
+    const saltar = (pagina - 1) * limite;
     try {
         // const info = req.body;
-        const datos = await Post.find({
+        const resultado = await Post.find({
             usuario: req.user.id,
-        }).populate("usuario", "username").sort({ createdAt: -1 });
+        })
+            .populate("usuario", "username")
+            .sort({ createdAt: -1 })
+            .skip(saltar)
+            .limit(limite + 1);
+
+        const hayMas = resultado.length > limite;
+        const datos = resultado.slice(0, limite);
+
+        const totalPublicaciones = await Post.countDocuments({
+            usuario: req.user.id,
+        });
 
         res.json({
-            datos: datos,
+            totalPublicaciones,
+            datos,
+            hayMas,
         });
     } catch (error) {
         console.error(error, "error al obtener publicaciones");
@@ -76,7 +90,6 @@ export const putPublicacion = async (req, res) => {
         const { id } = req.params;
         const { text, imagen } = req.body;
 
-
         if (
             (text !== undefined && typeof text !== "string") ||
             (imagen !== undefined && typeof imagen !== "string")
@@ -102,8 +115,6 @@ export const putPublicacion = async (req, res) => {
             datosActualizados.imagen = imagen;
         }
 
-
-
         const publicacionlikeada = await Post.findOneAndUpdate(
             {
                 _id: id,
@@ -115,11 +126,13 @@ export const putPublicacion = async (req, res) => {
             {
                 new: true,
                 runValidators: true,
-            }
+            },
         );
 
         if (!publicacionlikeada) {
-            return res.status(404).json({ mensaje: "no se encontro el post a likear" });
+            return res
+                .status(404)
+                .json({ mensaje: "no se encontro el post a likear" });
         }
 
         res.status(200).json({

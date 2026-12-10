@@ -4,11 +4,11 @@ const obtenerToken = () => {
 
 const apiBase = 'http://localhost:3110';
 
-export const getPublicaciones = async () => {
+export const getPublicaciones = async (pagina) => {
 
      const token = obtenerToken();
 
-  const response = await fetch(`${apiBase}/publicaciones`,{
+  const response = await fetch(`${apiBase}/publicaciones?pagina=${pagina}`,{
       headers: {
             Authorization: `Bearer ${token}`,
         },
@@ -248,3 +248,23 @@ export const deleteGaleria = async (photo) => {
 
   return response.json();
 }
+
+
+////////////////////
+// GET: obtener los perfiles
+export const getActivos = async () => {
+     const token = obtenerToken();
+
+  const response = await fetch(`${apiBase}/getActivos`, {
+      headers: {
+            Authorization: `Bearer ${token}`,
+        },
+  });
+  
+
+  if (!response.ok) {
+    throw new Error(`Error al obtener perfiles: ${response.status}`);
+  }
+
+  return response.json();
+};
