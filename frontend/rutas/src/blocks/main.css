@@ -14,7 +14,14 @@
     margin-top: 0;
 }
 
-.page > button {
+.main-layout__pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.main-layout__pagination button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -33,27 +40,23 @@
     transition: 0.15s ease;
 }
 
-.page > button + button {
-    margin-left: 10px;
-}
-
-.page > button:not(:disabled):hover {
+.main-layout__pagination button:not(:disabled):hover {
     transform: translateY(-2px);
     box-shadow: 3px 6px 0 #000;
 }
 
-.page > button:not(:disabled):active {
+.main-layout__pagination button:not(:disabled):active {
     transform: translateY(3px);
     box-shadow: 0 0 0 #000;
 }
 
-.page > button:disabled {
+.main-layout__pagination button:disabled {
     opacity: 0.48;
     cursor: not-allowed;
 }
 
 @media (max-width: 390px) {
-    .page > button {
+    .main-layout__pagination button {
         min-width: 0;
         padding: 0 14px;
     }

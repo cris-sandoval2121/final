@@ -317,13 +317,33 @@ function Main() {
             onLike={onLike}
             isLoadingLike={isLoadingLike}
           />
+
+          <div className="main-layout__pagination" aria-label="Paginación de publicaciones">
+            <button
+              onClick={() => setPagina(p => Math.max(1, p - 1))}
+              disabled={pagina === 1}
+            >
+              Anterior
+            </button>
+
+            <button
+              onClick={() => setPagina(p => p + 1)}
+              disabled={!hayMas}
+            >
+              Siguiente
+            </button>
+          </div>
         </div>
+
+
 
         <Sidebar
           publicacionesCuenta={publicacionesCuenta}
           perfil={perfil[0]}
           handlePopup={handlePopup}
         />
+
+        
       </main>
 
       {activePopup && (
@@ -353,17 +373,7 @@ function Main() {
         ></CreatePostPopup> // la function osea posttexconeccte la envia donde obntendra la info
       )}
 
-  <button
-  onClick={() => setPagina(p => Math.max(1, p - 1))}
-  disabled={pagina === 1}
->
-  Anterior
-</button>
 
-<button onClick={() => setPagina(p => p + 1)}
-  disabled={!hayMas}>
-  Siguiente
-</button>
 
     </>
   );
