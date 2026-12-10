@@ -1,5 +1,5 @@
 import galeria from "../models/galeria.js";
-import usuario from "../models/usuario.js";
+// import usuario from "../models/usuario.js";
 
 export const getGaleria = async (req, res) => {
     try {
