@@ -2,7 +2,7 @@ const obtenerToken = () => {
     return localStorage.getItem("dommy");
 };
 
-const apiBase = 'https://rutas.mooo.com';
+const apiBase = 'https://rutas.mooo.com/api';
 
 export const getPublicaciones = async (pagina) => {
 
