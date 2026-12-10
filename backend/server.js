@@ -11,9 +11,9 @@ import cors from "cors";
 import dotenv from "dotenv";
 
 const app = express();
-const PORT = 'https://rutas.mooo.com';
-app.use(cors());
 dotenv.config();
+const PORT = process.env.PORT || 3110;
+app.use(cors());
 
 if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET no está configurado");
