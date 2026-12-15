@@ -9,6 +9,8 @@ function Login() {
 
     const navigate = useNavigate();
 
+    const [errorLogin , setErrorLogin] = useState(null);
+
   const [form, setform]= useState({
     email: "",
     password: "",
@@ -26,6 +28,8 @@ function Login() {
 
   const submit = async(e)=>{
     e.preventDefault();
+
+    setErrorLogin(null)
     try {
       const valores = {
         email: form.email,
@@ -44,6 +48,7 @@ navigate("/");
       
     } catch (error) {
       console.error(error, 'error login')
+      setErrorLogin(error.message);
     }
 
   }
@@ -66,6 +71,8 @@ navigate("/");
           <label className="login-page__label" htmlFor="login-email">
             Correo electrónico
           </label>
+                 {errorLogin? <span className="loginError"> {errorLogin}</span> : ''}
+          
           <input
             className="login-page__input"
             id="login-email"
@@ -81,6 +88,7 @@ navigate("/");
           <label className="login-page__label" htmlFor="login-password">
             Contraseña
           </label>
+                 {errorLogin? <span className="loginError"> {errorLogin}</span> : ''}
           <input
             className="login-page__input"
             id="login-password"

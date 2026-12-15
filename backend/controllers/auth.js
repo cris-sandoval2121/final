@@ -104,6 +104,8 @@ export const login = async (req, res) => {
 
         const usuarioEncontrado = await usuario.findOne({ email: emailNormalizado }).select("+password");
 
+
+        //muestra el mismo mensaje para los dos 
         if (!usuarioEncontrado) {
             return res.status(404).json({
                 message: "email o usuario no encontrado",

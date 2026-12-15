@@ -266,3 +266,11 @@ p {
   border: 2px rgb(255, 186, 186);
 
 }
+
+
+/* ///// error del login  */
+.loginError{
+  color: rgba(255, 17, 73, 0.872);
+  font-size: 21px;
+  
+}
