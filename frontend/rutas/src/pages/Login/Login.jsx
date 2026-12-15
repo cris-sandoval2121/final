@@ -110,7 +110,7 @@ navigate("/");
         </form>
       </main>
 
-      <p>cambio de prueba :D</p>
+      <p>cambio de prueba x:D</p>
     </div>
   );
 }
