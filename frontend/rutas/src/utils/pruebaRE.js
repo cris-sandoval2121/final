@@ -1,27 +1,18 @@
+const bearerMiddleware = (req, res, next) => {
+  const authorization = req.headers?.authorization;
+  const match =
+    typeof authorization === "string"
+      ? authorization.trim().match(/^Bearer\s+(\S+)$/i)
+      : null;
 
-import http from 'k6/http';
-import { check, sleep } from 'k6';
+  if (!match) {
+    return res.status(401).json({
+      message: "Falta un token Bearer válido en el encabezado Authorization",
+    });
+  }
 
-export const options = {
-  vus: 5,
-  duration: '20s',
+  req.token = match[1];
+  return next();
 };
 
-export default function () {
-  const token = __ENV.TOKEN;
-
-  const response = http.get(
-    'http://localhost:3110/publicaciones?pagina=1',
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
-
-  check(response, {
-    'Status 200': (r) => r.status === 200,
-  });
-
-  sleep(1);
-}
+export default bearerMiddleware;

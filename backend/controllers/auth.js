@@ -123,7 +123,7 @@ export const login = async (req, res) => {
         const token = jwt.sign(
             {
                 id: usuarioEncontrado._id.toString(),  //revuelve el jwt__secret con esto
-                // email: usuarioEncontrado.email,
+                email: usuarioEncontrado.email,
             },
             process.env.JWT_SECRET,
             {
