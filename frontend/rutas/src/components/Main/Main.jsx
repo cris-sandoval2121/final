@@ -44,6 +44,7 @@ function Main() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingBorrando, setIsLoadingBorrando] = useState(null);
   const [isLoadingLike, setIsLoadingLike] = useState(null);
+  const [isLoadingGuardado, setIsLoadingGuardado] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -159,8 +160,11 @@ function Main() {
     });
     console.log(guardados);
     console.log(existeId);
-
+    if (isLoadingGuardado != null) return;
+    setIsLoadingGuardado(post._id);
     try {
+
+      
       if (existeId) {
         await deleteGuardado(existeId._id) //se borra el guardado id o el id del post
         setGuardados((prev)=> prev.filter((item)=> item._id !== existeId._id))
@@ -174,6 +178,8 @@ function Main() {
 
     } catch (error) {
       console.error("error al subir o elimianr");
+    }finally{
+      setIsLoadingGuardado(null)
     }
   };
 
@@ -316,6 +322,7 @@ function Main() {
             isLoadingBorrando={isLoadingBorrando}
             onLike={onLike}
             isLoadingLike={isLoadingLike}
+            isLoadingGuardado={isLoadingGuardado}
           />
 
           <div className="main-layout__pagination" aria-label="Paginación de publicaciones">

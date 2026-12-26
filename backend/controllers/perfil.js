@@ -30,7 +30,7 @@ export const putPerfil = async (req, res) => {
             usuario: req.user.id,
             },
             {$set: datosActualizados},            
-            { new: true, runValidators: true },
+            { returnDocument: 'after', runValidators: true },
         );
 
         if (!perfilActualizado) {

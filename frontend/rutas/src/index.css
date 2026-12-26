@@ -274,3 +274,74 @@ p {
   font-size: 21px;
   
 }
+
+/* Encabezados de Buscar, Galería y Guardados */
+.buscar__header,
+.gallery__heading,
+.guardados__heading {
+  padding: 24px 28px;
+  border: 2px solid #201720;
+  border-radius: 18px;
+  background: linear-gradient(110deg, #fff6f4, #ffcce9);
+  box-shadow: 5px 6px 0 #201720;
+  overflow-wrap: anywhere;
+}
+
+.buscar__titulo,
+.gallery__title,
+.guardados__titulo {
+  padding-left: 12px;
+  border-left: 7px solid #dc287f;
+  color: #321a30;
+  font-weight: 850;
+  line-height: 1.15;
+}
+
+.gallery__subtitle,
+.guardados__texto {
+  padding-left: 19px;
+  color: #673551;
+  font-weight: 500;
+}
+
+.buscar__input {
+  min-width: 0;
+}
+
+.gallery__tools {
+  flex-wrap: wrap;
+}
+
+html[data-theme="dark"] .buscar__header,
+html[data-theme="dark"] .gallery__heading,
+html[data-theme="dark"] .guardados__heading {
+  background: linear-gradient(110deg, #2b202f, #522644);
+  border-color: #f485c6;
+  box-shadow: 5px 6px 0 #09070b;
+}
+
+html[data-theme="dark"] .buscar__titulo,
+html[data-theme="dark"] .gallery__title,
+html[data-theme="dark"] .guardados__titulo {
+  border-color: #ff85c7;
+  color: #fff6fa;
+}
+
+html[data-theme="dark"] .gallery__subtitle,
+html[data-theme="dark"] .guardados__texto {
+  color: #ffcce9;
+}
+
+@media (max-width: 540px) {
+  .buscar__header,
+  .gallery__heading,
+  .guardados__heading {
+    padding: 18px 14px;
+  }
+
+  .buscar__titulo,
+  .gallery__title,
+  .guardados__titulo {
+    font-size: 24px;
+  }
+}

@@ -308,6 +308,17 @@
     transition: 0.15s ease;
 }
 
+.post__guardar {
+    min-width: 110px;
+    min-height: 44px;
+}
+
+.post__guardado-loader {
+    display: block;
+    margin: auto;
+    animation: loader-spin 0.8s linear infinite;
+}
+
 
 .post__guardado-bookmark{
 background-color: red;

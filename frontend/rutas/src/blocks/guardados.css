@@ -116,8 +116,23 @@
 
 .grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 20px;
+}
+
+.grid-container .guardados__post {
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 14 / 10;
+}
+
+.grid-container .guardados__post-imagen {
+  width: 100%;
+  height: 100%;
+}
+
+.grid-container .guardados__post-caja {
+  display: none;
 }
 
 @media (max-width: 1024px) {

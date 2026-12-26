@@ -3,10 +3,25 @@ import guardados from "../models/guardados.js";
 export const postGuardado = async (req, res) => {
     try {
         const {publicacion }= req.body;
-        const guardadodata = await guardados.create({
+        const guardadodata = await guardados.findOneAndUpdate(
+            {
             publicacion,
             usuario: req.user.id,
-        });
+        }
+        ,
+        {
+            $setOnInsert:{
+                publicacion,
+                usuario: req.user.id
+            }
+        },
+        {
+            upsert: true,
+            returnDocument: 'after',
+            runValidators: true
+        }
+    );
+
 
         if (!guardadodata) {
             return res.status(404).json({ mensaje: "guardado no excitoso" });
@@ -17,7 +32,13 @@ export const postGuardado = async (req, res) => {
             guardadodata,
         });
     } catch (error) {
-        console.error(error, "error servidor guardados");
+
+          if(error.code === 11000){
+            return res.status(409).json({
+                mensaje: "error de duplicacion",
+            })
+        }
+        console.error(error, "error servidor guardadossss");
         res.status(500).json({
             mensaje: "Error al guardar",
             error: error.message,
@@ -66,9 +87,13 @@ export const deleteGuardado = async (req, res) => {
             objetoeliminar,
         });
     } catch (error) {
+
+      
         res.status(500).json({
             mensaje: "Error al eliminar el documento",
             error: error.message,
         });
+
+
     }
 };

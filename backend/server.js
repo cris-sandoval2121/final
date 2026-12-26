@@ -27,6 +27,6 @@ app.use("/", galeriaRoutes);
 app.use("/", publicacionesRoutes);
 app.use("/", guardadosRoutes);
 
-app.listen(PORT, "0.0.0.0", () => {
+app.listen(PORT, () => {
     console.log(`escuchando desde el puerto http://localhost:${PORT}`);
 });

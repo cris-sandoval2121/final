@@ -13,7 +13,8 @@ function Post({
   onLike,
   isLoadingLike,
   onGuardado,
-  guardados
+  guardados,
+  isLoadingGuardado
 }) {
   const perfilDefault2 =
     "https://i.pinimg.com/736x/37/a6/2f/37a62f1efd07210aee6cf44312f08a95.jpg";
@@ -56,6 +57,7 @@ function Post({
             isLoading={isLoading}
             guardados={guardados}
             isLoadingLike={isLoadingLike}
+            isLoadingGuardado={isLoadingGuardado}
           />
         ))
       )}
@@ -75,7 +77,8 @@ function PostIndividual({
   onGuardado,
   guardados,
   // isLoading,
-  isLoadingLike
+  isLoadingLike,
+  isLoadingGuardado
 
 }) {
   const [mostrarCompleto, setMostrarCompleto] = useState(false);
@@ -89,7 +92,7 @@ function PostIndividual({
       ? post.text
       : post.text.slice(0, limit) + "...";
 
-      const estaGuardado = guardados.some((guardado) => {
+  const estaGuardado = guardados.some((guardado) => {
     const publicacionId =
         typeof guardado.publicacion === "object"
             ? guardado.publicacion?._id
@@ -138,10 +141,17 @@ function PostIndividual({
           )}
 
           <button
-            className={estaGuardado ? "post__boton-guardado" : "post__boton"}
+            className={`post__guardar ${estaGuardado ? "post__boton-guardado" : "post__boton"}`}
+            type="button"
             onClick={() => onGuardado(post)}
+            disabled={isLoadingGuardado != null}
+            aria-label={estaGuardado ? "Quitar de guardados" : "Guardar"}
           >
-            {estaGuardado ? "guardado" : "guardar"}
+            {isLoadingGuardado === post._id ? (
+              <LoaderCircle className="post__guardado-loader" size={18} />
+            ) : (
+              estaGuardado ? "guardado" : "guardar"
+            )}
           </button>
 
           <button

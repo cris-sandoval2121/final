@@ -124,7 +124,7 @@ export const putPublicacion = async (req, res) => {
                 $set: datosActualizados,
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true,
             },
         );

@@ -1,4 +1,5 @@
-const baseUrl = 'https://rutas.mooo.com/api';
+const baseUrl = 'http://localhost:3110'  ;
+// const baseUrl = 'https://rutas.mooo.com/api'  ;
 
 export const register = async (valores) => {
     const response = await fetch(`${baseUrl}/register`, {

@@ -77,3 +77,8 @@ Aplicar diseño de sistemas a Dommy y otros proyectos después de bases backend 
 ## Próximo punto de continuación
 
 Diseñar el contrato de búsqueda: decidir qué campos de perfiles son públicos y si el buscador muestra usuarios con perfil únicamente. Después revisar juntos la implementación por etapas, sin escribir todo el código por el usuario.
+
+
+
+12/18/26
+aplicamos la 
